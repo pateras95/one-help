@@ -9,7 +9,6 @@ import LoadingState from '@/components/feedback/LoadingState.vue'
 import ErrorState from '@/components/feedback/ErrorState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications.store'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
 import { organizerActionDetailsPath, ROUTES } from '@/constants/routes'
 import { useOrganizerStore } from '../stores/organizer.store'
 import { organizerActionErrorKey } from '../utils/organizerActionErrors'
@@ -40,7 +39,7 @@ const isNotFoundError = computed(
 
 const minCapacity = computed(() => {
   if (!isEditMode.value || !organizerStore.selectedAction) return 0
-  return organizerStore.selectedAction.registeredCount + getLocalConfirmedCount(actionId.value)
+  return organizerStore.selectedAction.registeredCount
 })
 
 /**

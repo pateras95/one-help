@@ -34,16 +34,19 @@ Browser  ──HTTP──▶  Frontend (Vite dev server, port 5173)
 The frontend never talks to MySQL directly — it only calls the backend's REST API. The
 backend is the only thing that ever touches the database.
 
-**Authentication, Users & Roles, and Organizations & Organizer Applications are live
-against the real backend** (`POST /auth/register`, `/login`, `/refresh`, `/logout`,
-`GET /auth/me`, `GET/PATCH /users/me`, the admin user directory at `/admin/users/**`,
-the organizer-application flow at `/organizer-applications/**`, the organizer's own
-organization at `/organizations/me`, and admin organization review at
-`/admin/organizations/**` — see `docs/backend-discovery/api-authentication.md`,
-`docs/backend-discovery/api-users-and-roles.md`, and
-`docs/backend-discovery/api-organizations.md`). Every other domain (actions,
-participation, attendance, QR, reports, admin activity) still runs entirely on the
-frontend's own local mock data; each is wired up feature by feature (see § 16).
+**Authentication, Users & Roles, Organizations & Organizer Applications, and Actions
+are live against the real backend** (`POST /auth/register`, `/login`, `/refresh`,
+`/logout`, `GET /auth/me`, `GET/PATCH /users/me`, the admin user directory at
+`/admin/users/**`, the organizer-application flow at `/organizer-applications/**`, the
+organizer's own organization at `/organizations/me`, admin organization review at
+`/admin/organizations/**`, public action discovery at `/actions/**`, the organizer's own
+actions at `/organizer/actions/**`, and admin action moderation at `/admin/actions/**`
+— see `docs/backend-discovery/api-authentication.md`,
+`docs/backend-discovery/api-users-and-roles.md`,
+`docs/backend-discovery/api-organizations.md`, and
+`docs/backend-discovery/api-actions.md`). Every other domain (participation,
+attendance, QR, reports, admin activity) still runs entirely on the frontend's own
+local mock data; each is wired up feature by feature (see § 16).
 
 ---
 
@@ -376,6 +379,59 @@ With the backend, frontend, and MySQL all running:
    deletes the `organizations` row, resets the user's role to `VOLUNTEER`, and revokes
    their refresh tokens — the same shared backend operation either way.
 
+### Testing Participation (join, cancel, capacity)
+
+With a `PUBLISHED` + admin-`APPROVED` action already in hand (see above), and a real
+volunteer account (any account with role `VOLUNTEER` — the default for a fresh
+registration):
+
+```bash
+# Log in as the volunteer, capture the access token
+TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"YOUR-VOLUNTEER-EMAIL@example.local","password":"YOUR-OWN-PASSWORD"}' \
+  | python3 -c "import sys,json;print(json.load(sys.stdin)['accessToken'])")
+
+# Join
+curl -s -X POST http://localhost:8080/api/v1/actions/ACTION_ID/participate \
+  -H "Authorization: Bearer $TOKEN"
+
+# Your own current status for this action
+curl -s http://localhost:8080/api/v1/actions/ACTION_ID/participation \
+  -H "Authorization: Bearer $TOKEN"
+
+# My Actions (every participation you've ever had, with the action embedded)
+curl -s http://localhost:8080/api/v1/participations/me \
+  -H "Authorization: Bearer $TOKEN"
+
+# Cancel (soft-cancel — status flips to CANCELLED, never deleted)
+curl -s -X DELETE http://localhost:8080/api/v1/actions/ACTION_ID/participate \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+As the organizer, their own real participant list for one of their actions:
+
+```bash
+curl -s http://localhost:8080/api/v1/organizer/actions/ACTION_ID/participants \
+  -H "Authorization: Bearer $ORGANIZER_TOKEN"
+```
+
+To see `registeredCount`/`FULL` update live: join with capacity-many different
+volunteer accounts, then confirm `GET /api/v1/actions/ACTION_ID` reports
+`"status":"FULL"`; a further join from another volunteer returns
+`409 participation.actionFull`. Cancelling one reopens it (`"status":"OPEN"`).
+
+Directly in MySQL, to confirm a join/cancel persisted:
+
+```sql
+SELECT id, user_id, action_id, status, joined_at, cancelled_at FROM participations WHERE action_id = 'ACTION_ID';
+```
+
+See `docs/backend-discovery/api-participation.md` for the full endpoint/error-code
+reference, and `docs/reports/2026-08-09-participation-backend-integration.md` for
+this phase's manual end-to-end verification (including the concurrent-join
+capacity-locking check).
+
 ---
 
 ## 10. phpMyAdmin
@@ -431,6 +487,8 @@ changes afterward.
 
 ```
 V1__foundation_and_auth_schema.sql
+V2__organizations_schema.sql
+V3__actions_schema.sql
 ```
 
 **How to create a new migration:** add a new `.sql` file in that same folder with the
@@ -438,10 +496,10 @@ next version number. Never edit an already-applied file.
 
 **Naming convention:** `V<version>__<description>.sql` — capital `V`, the version
 number, **two** underscores, then a lowercase, underscore-separated description. Next
-one after `V1` would be:
+one after `V3` would be:
 
 ```
-V2__add_organizations_table.sql
+V4__participation_schema.sql
 ```
 
 **What should NEVER be done:**

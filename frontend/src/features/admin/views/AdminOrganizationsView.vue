@@ -11,8 +11,9 @@ import ErrorState from '@/components/feedback/ErrorState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications.store'
 import { localizeField } from '@/features/organizer/utils/localizeField'
-import { getOrganizerActions } from '@/features/organizer/services/organizerActions.service'
-import { isActionPubliclyVisible } from '@/features/actions/utils/actionVisibility'
+import { getModeratedActions } from '@/features/admin/services/actionModeration.service'
+import { ORGANIZER_ACTION_STATUS } from '@/features/organizer/utils/organizerActionStatus'
+import { ACTION_MODERATION_STATUS } from '@/features/admin/utils/actionModerationStatus'
 import OrganizerDemotionConfirmDialog from '@/features/organizerApplication/components/OrganizerDemotionConfirmDialog.vue'
 import OrganizationApplicationForm from '@/features/organizerApplication/components/OrganizationApplicationForm.vue'
 import { applicationErrorKey } from '@/features/organizerApplication/utils/applicationErrors'
@@ -28,22 +29,40 @@ const route = useRoute()
 const organizationsStore = useAdminOrganizationsStore()
 const notificationsStore = useNotificationsStore()
 
-const actionCountsByOrganizerId = ref({})
+const actionCountsByOrganizationId = ref({})
 
 /**
- * Real pagination (docs/backend-discovery/api-organizations.md) means only the
- * organizations on the *current page* need their (still-mocked) action counts looked
- * up — re-run whenever the page's own organization list changes.
+ * The same three-way rule `v_public_actions` enforces server-side (ADR-13):
+ * PUBLISHED/CLOSED lifecycle + APPROVED moderation + APPROVED organization. This is
+ * read-only display logic here (never a second source of truth for real visibility
+ * enforcement, which stays entirely server-side) — it replaces the old mock
+ * `isActionPubliclyVisible()`, which this view no longer depends on.
+ */
+function isPubliclyVisible(action, organizationStatus) {
+  return (
+    (action.organizerStatus === ORGANIZER_ACTION_STATUS.PUBLISHED || action.organizerStatus === ORGANIZER_ACTION_STATUS.CLOSED) &&
+    action.moderationStatus === ACTION_MODERATION_STATUS.APPROVED &&
+    organizationStatus === ORGANIZATION_STATUS.APPROVED
+  )
+}
+
+/**
+ * One real call for every action across every organization (docs/backend-discovery/
+ * api-actions.md), grouped by `organizationId` client-side — replaces the previous
+ * per-organization call, which passed an argument the real
+ * `getOrganizerActions()` silently ignores (it always derives "my own organization"
+ * from the caller's own bearer token, never an arbitrary organizer id) and so never
+ * actually counted the right organization's actions.
  */
 async function loadJoins() {
-  const entries = await Promise.all(
-    organizationsStore.organizations.map(async (org) => {
-      const actions = await getOrganizerActions(org.organizerUserId)
-      const publicCount = actions.filter(isActionPubliclyVisible).length
-      return [org.organizerUserId, { total: actions.length, public: publicCount, hidden: actions.length - publicCount }]
-    })
-  )
-  actionCountsByOrganizerId.value = Object.fromEntries(entries)
+  const actions = await getModeratedActions()
+  const counts = {}
+  for (const org of organizationsStore.organizations) {
+    const ownActions = actions.filter((action) => action.organizationId === org.id)
+    const publicCount = ownActions.filter((action) => isPubliclyVisible(action, org.status)).length
+    counts[org.id] = { total: ownActions.length, public: publicCount, hidden: ownActions.length - publicCount }
+  }
+  actionCountsByOrganizationId.value = counts
 }
 
 watch(() => organizationsStore.organizations, loadJoins)
@@ -106,7 +125,7 @@ function hasResolvedOwner(org) {
   return Boolean(org.organizer)
 }
 function counts(org) {
-  return actionCountsByOrganizerId.value[org.organizerUserId] ?? { total: 0, public: 0, hidden: 0 }
+  return actionCountsByOrganizationId.value[org.id] ?? { total: 0, public: 0, hidden: 0 }
 }
 
 function formatDate(isoString) {

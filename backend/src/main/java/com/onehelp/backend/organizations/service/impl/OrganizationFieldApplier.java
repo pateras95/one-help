@@ -5,7 +5,7 @@ import com.onehelp.backend.organizations.dto.LocalizedNameRequest;
 import com.onehelp.backend.organizations.dto.OrganizationApplicationRequest;
 import com.onehelp.backend.organizations.dto.UpdateOrganizationRequest;
 import com.onehelp.backend.organizations.entity.Organization;
-import com.onehelp.backend.organizations.entity.OrganizationCategory;
+import com.onehelp.backend.actions.entity.ActionCategory;
 import com.onehelp.backend.organizations.entity.OrganizationType;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -60,7 +60,7 @@ final class OrganizationFieldApplier {
             String website,
             String address,
             String municipality,
-            Set<OrganizationCategory> categories,
+            Set<ActionCategory> categories,
             String supportingMessage) {
         org.setNameEl(name.el().trim());
         org.setNameEn(name.en().trim());

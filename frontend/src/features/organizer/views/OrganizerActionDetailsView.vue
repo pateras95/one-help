@@ -10,8 +10,6 @@ import LoadingState from '@/components/feedback/LoadingState.vue'
 import ErrorState from '@/components/feedback/ErrorState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications.store'
-import { useParticipationStore } from '@/features/participation/stores/participation.store'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
 import { useAttendanceStore } from '@/features/attendance/stores/attendance.store'
 import { ATTENDANCE_STATUS } from '@/features/attendance/utils/attendanceStatus'
 import { getActionCategory } from '@/constants/actionCategories'
@@ -19,6 +17,7 @@ import { isPastDate } from '@/utils/date'
 import { ROUTES, organizerActionEditPath, organizerActionParticipantsPath, organizerActionCheckInPath } from '@/constants/routes'
 import { useOrganizerStore } from '../stores/organizer.store'
 import { ORGANIZER_ACTION_STATUS, allowedNextStatuses } from '../utils/organizerActionStatus'
+import { computeOrganizerVisibilityState, organizerVisibilityStateColor } from '../utils/organizerVisibilityState'
 import { organizerActionErrorKey } from '../utils/organizerActionErrors'
 import { localizeField } from '../utils/localizeField'
 import StatusTransitionDialog from '../components/StatusTransitionDialog.vue'
@@ -27,7 +26,6 @@ import { hasValidCoordinates } from '@/features/map/utils/mapCoordinates'
 const { t, locale } = useI18n()
 const route = useRoute()
 const organizerStore = useOrganizerStore()
-const participationStore = useParticipationStore()
 const attendanceStore = useAttendanceStore()
 const notificationsStore = useNotificationsStore()
 
@@ -56,11 +54,9 @@ const locationName = computed(() => (action.value ? localizeField(action.value.l
 const municipality = computed(() => (action.value ? localizeField(action.value.municipality, locale.value) : ''))
 const equipment = computed(() => (action.value ? localizeField(action.value.requiredEquipment, locale.value) : []))
 
-const confirmedCount = computed(() => {
-  if (!action.value) return 0
-  void participationStore.countVersion
-  return action.value.registeredCount + getLocalConfirmedCount(action.value.id)
-})
+// registeredCount is computed server-side from real confirmed participations
+// (ADR-5) — no client-side overlay needed or correct anymore.
+const confirmedCount = computed(() => action.value?.registeredCount ?? 0)
 
 const availablePlaces = computed(() => {
   if (!action.value) return 0
@@ -95,15 +91,26 @@ const formattedDate = computed(() => {
   return formatter.format(new Date(action.value.date))
 })
 
+const visibilityState = computed(() => {
+  if (!action.value) return null
+  return computeOrganizerVisibilityState(action.value)
+})
+
+const visibilityColor = computed(() => (visibilityState.value ? organizerVisibilityStateColor(visibilityState.value) : 'textSecondary'))
+
+const VISIBILITY_EXPLANATION_STATES = new Set(['pendingReview', 'visible', 'rejected', 'hidden', 'closed'])
+
 const visibilityLines = computed(() => {
-  if (!action.value) return []
-  const status = action.value.organizerStatus
-  if (status === ORGANIZER_ACTION_STATUS.DRAFT) return [t('organizer.details.visibilityHiddenDraft')]
-  if (status === ORGANIZER_ACTION_STATUS.CANCELLED) return [t('organizer.details.visibilityHiddenCancelled')]
-  if (status === ORGANIZER_ACTION_STATUS.CLOSED) {
-    return [t('organizer.details.visibilityPublic'), t('organizer.details.visibilityClosedNote')]
+  if (!action.value || !visibilityState.value) return []
+  const state = visibilityState.value
+  const lines = [t(`organizer.details.visibilityState.${state}`)]
+  if (VISIBILITY_EXPLANATION_STATES.has(state)) {
+    lines.push(t(`organizer.details.visibilityState.${state}Explanation`))
   }
-  return [t('organizer.details.visibilityPublic')]
+  if (state === 'rejected' && action.value.moderationReason) {
+    lines.push(t('organizer.details.visibilityState.rejectedReason', { reason: action.value.moderationReason }))
+  }
+  return lines
 })
 
 const availableTransitions = computed(() => {
@@ -250,7 +257,18 @@ async function confirmTransition() {
 
           <OHCard class="pa-5 mb-4">
             <h2 class="text-subtitle-2 font-weight-bold mb-2">{{ t('organizer.details.visibilityTitle') }}</h2>
-            <p v-for="line in visibilityLines" :key="line" class="text-body-2 text-textSecondary mb-0">
+            <SignalStatusBadge
+              v-if="visibilityState"
+              size="small"
+              :color="visibilityColor"
+              :label="t(`organizer.details.visibilityState.${visibilityState}`)"
+              class="mb-2"
+            />
+            <p
+              v-for="line in visibilityLines.slice(1)"
+              :key="line"
+              class="text-body-2 text-textSecondary mb-0"
+            >
               {{ line }}
             </p>
           </OHCard>

@@ -15,7 +15,6 @@ import { useNotificationsStore } from '@/stores/notifications.store'
 import { useOrganizerStore } from '@/features/organizer/stores/organizer.store'
 import { ORGANIZER_ACTION_STATUS } from '@/features/organizer/utils/organizerActionStatus'
 import { localizeField } from '@/features/organizer/utils/localizeField'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
 import { ROUTES, organizerActionParticipantsPath, organizerActionDetailsPath } from '@/constants/routes'
 import { useAttendanceStore } from '../stores/attendance.store'
 import { ATTENDANCE_STATUS } from '../utils/attendanceStatus'
@@ -81,10 +80,7 @@ watch(
   { immediate: true }
 )
 
-const confirmedCount = computed(() => {
-  if (!action.value) return 0
-  return action.value.registeredCount + getLocalConfirmedCount(action.value.id)
-})
+const confirmedCount = computed(() => action.value?.registeredCount ?? 0)
 const checkedInCount = computed(
   () =>
     attendanceStore.actionAttendance.filter(

@@ -1,52 +1,58 @@
-import { mockResponse } from '@/utils/mockResponse'
-import { getMergedActions, upsertOrganizerAction } from '@/features/organizer/mocks/organizerActions.storage'
-import { getModerationRecord, setModerationStatus } from '../mocks/actionModeration.storage'
-import { getOrganizationByOrganizerId } from '../mocks/organizations.storage'
-import { logActivity } from '../mocks/activityLog.storage'
-import { ACTION_MODERATION_STATUS, canTransitionModeration } from '../utils/actionModerationStatus'
-import { ACTIVITY_ACTION_TYPE, ACTIVITY_TARGET_TYPE } from '../utils/activityLogTypes'
-import { ADMIN_ERROR } from '../utils/adminErrors'
+import { httpClient, extractApiError } from '@/services/http'
 import {
-  validatePayload as validateActionPayload,
-  changeOrganizerActionStatus
-} from '@/features/organizer/services/organizerActions.service'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
+  normalizeApiOrganizerAction,
+  toApiActionRequest,
+  organizerStatusToApiLifecycle,
+  moderationIdToApi
+} from '@/services/normalizeApiAction'
+import { ADMIN_ERROR } from '../utils/adminErrors'
+import { ACTION_MODERATION_STATUS } from '../utils/actionModerationStatus'
 
 /**
- * Decorates a raw merged action (organizer lifecycle only) with its
- * moderation record and owning organization — the shape the admin
- * actions workspace displays. Returns raw bilingual fields, same
- * convention as `getOrganizerActions()`, so a locale switch never needs
- * a refetch.
+ * Real backend calls (`GET/PATCH /api/v1/admin/actions`, `.../moderation`,
+ * `.../status` — docs/backend-discovery/api-actions.md). Unlike the mock this
+ * replaces, none of these take an `adminUserId` parameter — the backend always
+ * derives the acting administrator from the bearer token.
+ *
+ * Admin activity-log entries are no longer written here — that backend domain is
+ * explicitly out of scope this phase, matching the precedent already set when
+ * `admin/services/organizations.service.js` moved off its own mock.
  */
-function decorate(action) {
-  const moderation = getModerationRecord(action.id)
-  const organization = getOrganizationByOrganizerId(action.organizerId)
-  return {
-    ...action,
-    moderationStatus: moderation.status,
-    moderationReason: moderation.reason,
-    moderationReviewedAt: moderation.reviewedAt,
-    moderationReviewedBy: moderation.reviewedBy,
-    organizationName: organization?.name ?? null,
-    organizationStatus: organization?.status ?? null
-  }
+
+const CODE_MAP = {
+  'action.notFound': ADMIN_ERROR.NOT_FOUND,
+  'action.invalidTransition': ADMIN_ERROR.INVALID_TRANSITION,
+  'action.moderationNotPending': ADMIN_ERROR.INVALID_TRANSITION,
+  'action.rejectionReasonRequired': ADMIN_ERROR.REASON_REQUIRED,
+  'action.capacityBelowConfirmed': ADMIN_ERROR.CAPACITY_BELOW_CONFIRMED,
+  'action.actionDateInPast': ADMIN_ERROR.INVALID_TRANSITION,
+  'validation.failed': ADMIN_ERROR.INVALID_REQUEST
 }
 
-function findAction(actionId) {
-  return getMergedActions().find((action) => action.id === actionId) ?? null
+function toDomainError(axiosError) {
+  const apiError = extractApiError(axiosError)
+  const error = new Error(CODE_MAP[apiError.code] ?? apiError.code)
+  error.code = apiError.code
+  error.fieldErrors = apiError.fieldErrors
+  error.status = apiError.status
+  return error
 }
 
 /**
- * All actions across every organizer lifecycle state, decorated with
- * moderation + organization info — the admin actions-moderation list.
+ * All actions across every organization, decorated with moderation + organization
+ * info — the admin actions-moderation list.
  *
  * @returns {Promise<Array<Object>>}
  */
 export async function getModeratedActions() {
-  const decorated = getMergedActions().map(decorate)
-  decorated.sort((a, b) => new Date(b.date) - new Date(a.date))
-  return mockResponse(decorated)
+  try {
+    const { data } = await httpClient.get('/admin/actions?size=100')
+    const decorated = data.content.map(normalizeApiOrganizerAction)
+    decorated.sort((a, b) => new Date(`${b.date}T${b.startTime}`) - new Date(`${a.date}T${a.startTime}`))
+    return decorated
+  } catch (err) {
+    throw toDomainError(err)
+  }
 }
 
 /**
@@ -54,230 +60,88 @@ export async function getModeratedActions() {
  * @returns {Promise<Object|null>}
  */
 export async function getModeratedActionById(actionId) {
-  if (!actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
+  try {
+    const { data } = await httpClient.get(`/admin/actions/${actionId}`)
+    return normalizeApiOrganizerAction(data)
+  } catch (err) {
+    const apiError = extractApiError(err)
+    if (apiError.code === 'action.notFound') return null
+    throw toDomainError(err)
   }
-  const action = findAction(actionId)
-  return mockResponse(action ? decorate(action) : null)
 }
 
-function applyTransition(actionId, nextStatus, { adminUserId, reason = null }) {
-  const currentStatus = getModerationRecord(actionId).status
-  if (!canTransitionModeration(currentStatus, nextStatus)) {
-    return { error: ADMIN_ERROR.INVALID_TRANSITION }
+async function moderate(actionId, status, reason = null) {
+  try {
+    const { data } = await httpClient.post(`/admin/actions/${actionId}/moderation`, {
+      status: moderationIdToApi(status),
+      reason
+    })
+    return normalizeApiOrganizerAction(data)
+  } catch (err) {
+    throw toDomainError(err)
   }
-  const record = setModerationStatus(actionId, nextStatus, { reason, reviewedBy: adminUserId })
-  return { record }
 }
 
-/**
- * @param {string} adminUserId
- * @param {string} actionId
- * @returns {Promise<Object>}
- */
-export async function approveAction(adminUserId, actionId) {
-  if (!adminUserId || !actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
-  }
-  const action = findAction(actionId)
-  if (!action) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.NOT_FOUND })
-  }
-
-  const { error } = applyTransition(actionId, ACTION_MODERATION_STATUS.APPROVED, { adminUserId })
-  if (error) return mockResponse(null, { shouldFail: true, errorMessage: error })
-
-  logActivity({
-    adminUserId,
-    actionType: ACTIVITY_ACTION_TYPE.ACTION_APPROVED,
-    targetType: ACTIVITY_TARGET_TYPE.ACTION,
-    targetId: actionId,
-    metadata: { title: action.title.en }
-  })
-  return mockResponse(decorate(action))
+/** @param {string} actionId @returns {Promise<Object>} */
+export async function approveAction(actionId) {
+  return moderate(actionId, ACTION_MODERATION_STATUS.APPROVED)
 }
 
-/**
- * @param {string} adminUserId
- * @param {string} actionId
- * @param {string} reason
- * @returns {Promise<Object>}
- */
-export async function rejectAction(adminUserId, actionId, reason) {
-  if (!adminUserId || !actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
-  }
-  if (!reason || !reason.trim()) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.REASON_REQUIRED })
-  }
-  const action = findAction(actionId)
-  if (!action) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.NOT_FOUND })
-  }
+/** @param {string} actionId @param {string} reason @returns {Promise<Object>} */
+export async function rejectAction(actionId, reason) {
+  return moderate(actionId, ACTION_MODERATION_STATUS.REJECTED, reason)
+}
 
-  const { error } = applyTransition(actionId, ACTION_MODERATION_STATUS.REJECTED, { adminUserId, reason: reason.trim() })
-  if (error) return mockResponse(null, { shouldFail: true, errorMessage: error })
+/** @param {string} actionId @returns {Promise<Object>} */
+export async function hideAction(actionId) {
+  return moderate(actionId, ACTION_MODERATION_STATUS.HIDDEN)
+}
 
-  logActivity({
-    adminUserId,
-    actionType: ACTIVITY_ACTION_TYPE.ACTION_REJECTED,
-    targetType: ACTIVITY_TARGET_TYPE.ACTION,
-    targetId: actionId,
-    metadata: { title: action.title.en, reason: reason.trim() }
-  })
-  return mockResponse(decorate(action))
+/** Restores a hidden action back to `approved`. @param {string} actionId @returns {Promise<Object>} */
+export async function restoreAction(actionId) {
+  return moderate(actionId, ACTION_MODERATION_STATUS.APPROVED)
 }
 
 /**
- * @param {string} adminUserId
- * @param {string} actionId
- * @returns {Promise<Object>}
- */
-export async function hideAction(adminUserId, actionId) {
-  if (!adminUserId || !actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
-  }
-  const action = findAction(actionId)
-  if (!action) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.NOT_FOUND })
-  }
-
-  const { error } = applyTransition(actionId, ACTION_MODERATION_STATUS.HIDDEN, { adminUserId })
-  if (error) return mockResponse(null, { shouldFail: true, errorMessage: error })
-
-  logActivity({
-    adminUserId,
-    actionType: ACTIVITY_ACTION_TYPE.ACTION_HIDDEN,
-    targetType: ACTIVITY_TARGET_TYPE.ACTION,
-    targetId: actionId,
-    metadata: { title: action.title.en }
-  })
-  return mockResponse(decorate(action))
-}
-
-/**
- * Restores a hidden action back to `approved`.
+ * Edits an action's own content fields from the admin side — the backend applies the
+ * exact same field validation the organizer's own edit form goes through
+ * (`ActionUpdateRequest`), so an admin edit can never produce a record the
+ * organizer-facing form would itself reject. Moderation status and lifecycle status
+ * are both untouched here — see `approveAction`/`rejectAction`/`hideAction`/
+ * `restoreAction` and `changeActionLifecycleStatus`.
  *
- * @param {string} adminUserId
- * @param {string} actionId
- * @returns {Promise<Object>}
- */
-export async function restoreAction(adminUserId, actionId) {
-  if (!adminUserId || !actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
-  }
-  const action = findAction(actionId)
-  if (!action) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.NOT_FOUND })
-  }
-
-  const { error } = applyTransition(actionId, ACTION_MODERATION_STATUS.APPROVED, { adminUserId })
-  if (error) return mockResponse(null, { shouldFail: true, errorMessage: error })
-
-  logActivity({
-    adminUserId,
-    actionType: ACTIVITY_ACTION_TYPE.ACTION_RESTORED,
-    targetType: ACTIVITY_TARGET_TYPE.ACTION,
-    targetId: actionId,
-    metadata: { title: action.title.en }
-  })
-  return mockResponse(decorate(action))
-}
-
-/**
- * Edits an action's own content fields from the admin side (title,
- * description, category, date/time, location, capacity, urgency,
- * required equipment) — reuses the exact same field validation the
- * organizer's own edit form uses, so an admin edit can never produce a
- * record the organizer-facing form would itself reject. Moderation
- * status is untouched here — it only ever changes via `approveAction`/
- * `rejectAction`/`hideAction`/`restoreAction` above. Lifecycle status
- * (draft/published/closed/cancelled) is a separate concept entirely and
- * only ever changes via `changeActionLifecycleStatus` below, never as a
- * side effect of a content edit.
- *
- * @param {string} adminUserId
  * @param {string} actionId
  * @param {Object} payload - Same shape as the organizer's own edit form.
  * @returns {Promise<Object>}
  */
-export async function updateActionDetails(adminUserId, actionId, payload) {
-  if (!adminUserId || !actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
+export async function updateActionDetails(actionId, payload) {
+  try {
+    const { data } = await httpClient.patch(`/admin/actions/${actionId}`, toApiActionRequest(payload))
+    return normalizeApiOrganizerAction(data)
+  } catch (err) {
+    throw toDomainError(err)
   }
-  const existing = findAction(actionId)
-  if (!existing) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.NOT_FOUND })
-  }
-
-  const validationError = validateActionPayload(payload)
-  if (validationError) {
-    return mockResponse(null, { shouldFail: true, errorMessage: validationError })
-  }
-
-  const confirmedCount = existing.registeredCount + getLocalConfirmedCount(actionId)
-  if (payload.capacity < confirmedCount) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.CAPACITY_BELOW_CONFIRMED })
-  }
-
-  const municipalityText = payload.municipality.trim()
-  const updated = {
-    ...existing,
-    categoryId: payload.categoryId,
-    title: { el: payload.title.el.trim(), en: payload.title.en.trim() },
-    description: { el: payload.description.el.trim(), en: payload.description.en.trim() },
-    locationName: { el: payload.locationName.el.trim(), en: payload.locationName.en.trim() },
-    municipality: { el: municipalityText, en: municipalityText },
-    latitude: payload.latitude ?? null,
-    longitude: payload.longitude ?? null,
-    date: payload.date,
-    startTime: payload.startTime,
-    capacity: payload.capacity,
-    urgency: payload.urgency,
-    requiredEquipment: {
-      el: payload.requiredEquipment.el.filter(Boolean),
-      en: payload.requiredEquipment.en.filter(Boolean)
-    }
-  }
-
-  upsertOrganizerAction(updated)
-  return mockResponse(decorate(updated))
 }
 
 /**
- * Moves an action's organizer lifecycle status (draft/published/closed/
- * cancelled) from the admin side. Deliberately reuses the organizer's
- * own `changeOrganizerActionStatus` (passing the action's own
- * `organizerId`, not the admin's id) so the transition graph, the
- * organization approval/suspension gate, and the closed→published
- * past-date guard are enforced identically to the organizer's own path
- * — there is only one place those rules live. The only thing this
- * wrapper adds is the activity-log entry, since an admin-initiated
- * change must be auditable the same way moderation actions are.
+ * Moves an action's lifecycle status (draft/published/closed/cancelled) from the
+ * admin side — the allowed-transition graph, the organization gate, and the
+ * closed→published past-date guard are all enforced server-side by the exact same
+ * shared implementation the organizer's own transition endpoint uses
+ * (`OrganizerActionServiceImpl.applyLifecycleTransition`), so there is only one place
+ * those rules live.
  *
- * @param {string} adminUserId
  * @param {string} actionId
  * @param {string} status
  * @returns {Promise<Object>}
  */
-export async function changeActionLifecycleStatus(adminUserId, actionId, status) {
-  if (!adminUserId || !actionId) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.INVALID_REQUEST })
+export async function changeActionLifecycleStatus(actionId, status) {
+  try {
+    const { data } = await httpClient.post(`/admin/actions/${actionId}/status`, {
+      status: organizerStatusToApiLifecycle(status)
+    })
+    return normalizeApiOrganizerAction(data)
+  } catch (err) {
+    throw toDomainError(err)
   }
-  const existing = findAction(actionId)
-  if (!existing) {
-    return mockResponse(null, { shouldFail: true, errorMessage: ADMIN_ERROR.NOT_FOUND })
-  }
-
-  const updated = await changeOrganizerActionStatus(existing.organizerId, actionId, status)
-
-  logActivity({
-    adminUserId,
-    actionType: ACTIVITY_ACTION_TYPE.ACTION_LIFECYCLE_CHANGED,
-    targetType: ACTIVITY_TARGET_TYPE.ACTION,
-    targetId: actionId,
-    metadata: { title: existing.title.en, status }
-  })
-
-  return decorate(updated)
 }

@@ -5,26 +5,37 @@
 OneHelp is a responsive web application that connects volunteers with verified social, environmental, health and emergency-support actions.
 
 A Spring Boot backend now exists (`backend/`) and the **authentication, Users &
-Roles, and Organizations & Organizer Applications domains are live**: the frontend's
-login/register/logout/session-restoration, the admin user directory
-(list/search/filter/details/edit/suspend/reactivate), the volunteer
+Roles, Organizations & Organizer Applications, Actions, and Participation domains
+are live**: the frontend's login/register/logout/session-restoration, the admin
+user directory (list/search/filter/details/edit/suspend/reactivate), the volunteer
 organizer-application flow (submit/edit-pending/resubmit), the organizer's own
-organization (view/edit/self-demote), and admin organization review
-(list/search/filter/details/edit/approve/reject/suspend/restore/demote) all call the
-real API (`http://localhost:8080/api/v1/{auth,users,admin/users,organizer-applications,
-organizations,admin/organizations}/**`) rather than mocks — see
+organization (view/edit/self-demote), admin organization review
+(list/search/filter/details/edit/approve/reject/suspend/restore/demote), public action
+discovery (list/details/map), the organizer's own actions
+(list/create/edit/lifecycle), admin action moderation
+(list/edit/approve/reject/hide/restore/lifecycle), volunteer participation
+(join/cancel/My Actions), and organizer participant visibility all call the real API
+(`http://localhost:8080/api/v1/{auth,users,admin/users,organizer-applications,
+organizations,admin/organizations,actions,organizer/actions,admin/actions,
+participations,organizer/actions/{id}/participants}/**`) rather than mocks — see
 `docs/backend-discovery/api-authentication.md`,
-`docs/backend-discovery/api-users-and-roles.md`, and
-`docs/backend-discovery/api-organizations.md` for the contracts. There is still no
+`docs/backend-discovery/api-users-and-roles.md`,
+`docs/backend-discovery/api-organizations.md`,
+`docs/backend-discovery/api-actions.md`, and
+`docs/backend-discovery/api-participation.md` for the contracts. There is still no
 generic role-change endpoint anywhere: a volunteer becomes an organizer only through
 the real application-approval workflow, and an organizer only ever reverts to a
 volunteer through the real, transactional demotion operation (self-service or
-administrator-triggered) — never a direct role edit. Every other domain (actions,
-participation, attendance, QR, reports, admin activity) remains frontend-only and must
-keep using local mock data and mock service modules until that domain's own backend
-phase ships (`docs/backend-architecture/local-development-and-integration.md` §
-Incremental implementation order). Do not implement backend code for those domains
-from the frontend side of this repository.
+administrator-triggered) — never a direct role edit; that same demotion now also
+deletes the organizer's real actions and their dependent real participations, and
+returns the real `actionsRemoved` count. A real `registeredCount`/`FULL` status is
+computed everywhere from real confirmed participations — no client-side count
+overlay remains anywhere in the Actions/Participation UI. Every other domain
+(attendance, QR, reports, admin activity) remains frontend-only and must keep using
+local mock data and mock service modules until that domain's own backend phase ships
+(`docs/backend-architecture/local-development-and-integration.md` § Incremental
+implementation order). Do not implement backend code for those domains from the
+frontend side of this repository.
 
 ## Permanently excluded features
 

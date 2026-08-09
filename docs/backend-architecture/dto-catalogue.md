@@ -201,7 +201,10 @@ marked explicitly.
 |---|---|---|---|---|
 | `id` | UUID | yes | no | yes |
 | `category` | enum | yes | no | yes |
-| `title`, `locationName`, `municipality` | `{el, en}` | yes | no | yes |
+| `title` | `{el, en}` | yes | no | yes |
+| `description` | `{el, en}` | yes | no | yes — added post-review; the mock's list/map cards always rendered a short description, so trimming it would have been a visible UI regression, and it is already public on `ActionDetailsResponse` |
+| `locationName`, `municipality` | `{el, en}` | yes | no | yes |
+| `latitude`, `longitude` | number \| null | yes | no | yes — added post-review so the public Map view can plot every list row as a marker without an extra per-action detail fetch; already public on `ActionDetailsResponse`, so this is not a new disclosure |
 | `startAt`, `endAt`, `timezone` | ISO datetime / string | yes | no | yes |
 | `capacity` | integer | yes | no | yes |
 | `registeredCount` | integer | **no** | **yes** — `COUNT(*)` over confirmed participations (ADR-5) | yes |
@@ -211,12 +214,11 @@ marked explicitly.
 
 ### `ActionDetailsResponse`
 
-Extends `ActionSummaryResponse`'s fields, adds:
+Extends `ActionSummaryResponse`'s fields (`description`/`latitude`/`longitude` already present there — repeated below only because this response is defined as a superset), adds:
 
 | Field | Type | Public? | Notes |
 |---|---|---|---|
-| `description`, `requiredEquipment` | `{el, en}` / `{el:[],en:[]}` | yes | |
-| `latitude`, `longitude` | number \| null | yes | |
+| `requiredEquipment` | `{el:[],en:[]}` | yes | |
 | `organizationDetails` | nested (see below) | yes | full public-safe organization subset |
 | `moderationStatus` | enum | **no** (owner/admin only) | included only when the caller is the owning organizer or an admin |
 | `moderationReason` | string \| null | **no** (owner/admin) | |
@@ -234,6 +236,15 @@ organization name; this design cannot drift, since it is always a live join).
 Same fields as `ActionDetailsResponse` but from the owner's perspective: full
 `moderationStatus`/`moderationReason`/`reviewedAt` always included (no gating, since
 the caller already is the owner), plus `registeredCount` (computed, same as public).
+
+Also adds `organizationSummary` (`{id, name, organizationType}`, same shape as
+`ActionSummaryResponse`'s) and `organizer` (`UserSummaryResponse`) — added post-review.
+Redundant for the organizer's own view (they already know their own organization/
+identity), but this response shape is also what `GET /admin/actions` returns across
+*every* organization's actions (rest-api-design.md), and without these two fields the
+admin has no way to tell whose action they're looking at. Mirrors how
+`OrganizationResponse` already resolves its own `organizer: UserSummaryResponse` for
+the identical reason.
 
 ---
 

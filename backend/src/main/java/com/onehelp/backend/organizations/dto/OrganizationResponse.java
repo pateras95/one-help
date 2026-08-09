@@ -1,6 +1,6 @@
 package com.onehelp.backend.organizations.dto;
 
-import com.onehelp.backend.organizations.entity.OrganizationCategory;
+import com.onehelp.backend.actions.entity.ActionCategory;
 import com.onehelp.backend.organizations.entity.OrganizationStatus;
 import com.onehelp.backend.organizations.entity.OrganizationType;
 import com.onehelp.backend.users.dto.UserSummaryResponse;
@@ -32,7 +32,7 @@ public record OrganizationResponse(
         String website,
         String address,
         String municipality,
-        Set<OrganizationCategory> categories,
+        Set<ActionCategory> categories,
         String supportingMessage,
         OrganizationStatus status,
         Instant submittedAt,

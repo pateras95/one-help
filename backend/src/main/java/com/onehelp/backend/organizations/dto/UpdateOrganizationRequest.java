@@ -1,6 +1,6 @@
 package com.onehelp.backend.organizations.dto;
 
-import com.onehelp.backend.organizations.entity.OrganizationCategory;
+import com.onehelp.backend.actions.entity.ActionCategory;
 import com.onehelp.backend.organizations.entity.OrganizationType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -30,5 +30,5 @@ public record UpdateOrganizationRequest(
         @Pattern(regexp = "^https?://.+\\..+$", message = "website must be a valid http(s) URL") String website,
         @NotBlank @Size(max = 255) String address,
         @NotBlank @Size(max = 120) String municipality,
-        @NotEmpty Set<OrganizationCategory> categories,
+        @NotEmpty Set<ActionCategory> categories,
         @NotBlank @Size(min = 20, max = 2000) String supportingMessage) {}

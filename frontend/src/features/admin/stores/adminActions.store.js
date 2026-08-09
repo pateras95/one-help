@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { useAuthStore } from '@/features/auth/stores/auth.store'
 import {
   getModeratedActions,
   approveAction as approveActionRequest,
@@ -13,15 +12,9 @@ import {
 
 /** Owns the admin action-moderation list and its approve/reject/hide/restore actions. */
 export const useAdminActionsStore = defineStore('adminActions', () => {
-  const authStore = useAuthStore()
-
   const actions = ref([])
   const loading = ref(false)
   const error = ref(null)
-
-  function currentAdminId() {
-    return authStore.currentUser?.id ?? null
-  }
 
   async function fetchActions() {
     loading.value = true
@@ -42,37 +35,37 @@ export const useAdminActionsStore = defineStore('adminActions', () => {
   }
 
   async function approveAction(actionId) {
-    const updated = await approveActionRequest(currentAdminId(), actionId)
+    const updated = await approveActionRequest(actionId)
     replace(updated)
     return updated
   }
 
   async function rejectAction(actionId, reason) {
-    const updated = await rejectActionRequest(currentAdminId(), actionId, reason)
+    const updated = await rejectActionRequest(actionId, reason)
     replace(updated)
     return updated
   }
 
   async function hideAction(actionId) {
-    const updated = await hideActionRequest(currentAdminId(), actionId)
+    const updated = await hideActionRequest(actionId)
     replace(updated)
     return updated
   }
 
   async function restoreAction(actionId) {
-    const updated = await restoreActionRequest(currentAdminId(), actionId)
+    const updated = await restoreActionRequest(actionId)
     replace(updated)
     return updated
   }
 
   async function updateActionDetails(actionId, payload) {
-    const updated = await updateActionDetailsRequest(currentAdminId(), actionId, payload)
+    const updated = await updateActionDetailsRequest(actionId, payload)
     replace(updated)
     return updated
   }
 
   async function changeLifecycleStatus(actionId, status) {
-    const updated = await changeActionLifecycleStatusRequest(currentAdminId(), actionId, status)
+    const updated = await changeActionLifecycleStatusRequest(actionId, status)
     replace(updated)
     return updated
   }

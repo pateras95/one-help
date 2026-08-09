@@ -5,10 +5,9 @@ import OHCard from '@/components/common/OHCard.vue'
 import SignalStatusBadge from '@/components/common/SignalStatusBadge.vue'
 import { getActionCategory } from '@/constants/actionCategories'
 import { isPastDate } from '@/utils/date'
-import { useParticipationStore } from '@/features/participation/stores/participation.store'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
 import { localizeField } from '../utils/localizeField'
 import { ORGANIZER_ACTION_STATUS, allowedNextStatuses } from '../utils/organizerActionStatus'
+import { computeOrganizerVisibilityState, organizerVisibilityStateColor } from '../utils/organizerVisibilityState'
 
 const props = defineProps({
   action: {
@@ -20,15 +19,13 @@ const props = defineProps({
 defineEmits(['view', 'edit', 'participants', 'transition', 'check-in'])
 
 const { t, locale } = useI18n()
-const participationStore = useParticipationStore()
 
 const title = computed(() => localizeField(props.action.title, locale.value))
 const category = computed(() => getActionCategory(props.action.categoryId))
 
-const confirmedCount = computed(() => {
-  void participationStore.countVersion
-  return props.action.registeredCount + getLocalConfirmedCount(props.action.id)
-})
+// registeredCount is computed server-side from real confirmed participations
+// (ADR-5) — no client-side overlay needed or correct anymore.
+const confirmedCount = computed(() => props.action.registeredCount)
 
 const formattedDate = computed(() => {
   const formatter = new Intl.DateTimeFormat(locale.value === 'en' ? 'en-GB' : 'el-GR', {
@@ -45,6 +42,17 @@ const statusColor = computed(() => {
   if (props.action.organizerStatus === ORGANIZER_ACTION_STATUS.CLOSED) return 'warning'
   return 'error'
 })
+
+// A "published" lifecycle status does not by itself mean volunteers can see the
+// action — it also needs an approved moderation review (ADR-13). This second badge
+// only appears once the lifecycle badge alone would be ambiguous (published/closed).
+const visibilityState = computed(() => computeOrganizerVisibilityState(props.action))
+const visibilityColor = computed(() => organizerVisibilityStateColor(visibilityState.value))
+const showVisibilityBadge = computed(
+  () =>
+    props.action.organizerStatus === ORGANIZER_ACTION_STATUS.PUBLISHED ||
+    props.action.organizerStatus === ORGANIZER_ACTION_STATUS.CLOSED
+)
 
 // 'closed' -> 'published' (republish) is only offered when the date is
 // still valid — the service would reject it otherwise, but hiding it
@@ -89,7 +97,15 @@ function transitionKind(status) {
             <VIcon :icon="category.icon" size="16" color="white" aria-hidden="true" />
           </div>
         </div>
-        <SignalStatusBadge size="small" :color="statusColor" :label="t(`organizer.status.${action.organizerStatus}`)" />
+        <div class="d-flex flex-wrap ga-1">
+          <SignalStatusBadge size="small" :color="statusColor" :label="t(`organizer.status.${action.organizerStatus}`)" />
+          <SignalStatusBadge
+            v-if="showVisibilityBadge"
+            size="small"
+            :color="visibilityColor"
+            :label="t(`organizer.details.visibilityState.${visibilityState}`)"
+          />
+        </div>
       </div>
 
       <h3 class="oh-action-card__title font-weight-bold mb-2">{{ title }}</h3>

@@ -14,7 +14,7 @@ import com.onehelp.backend.organizations.dto.OrganizationResponse;
 import com.onehelp.backend.organizations.dto.OrganizerDemotionResponse;
 import com.onehelp.backend.organizations.dto.RejectOrganizationRequest;
 import com.onehelp.backend.organizations.dto.UpdateOrganizationRequest;
-import com.onehelp.backend.organizations.entity.OrganizationCategory;
+import com.onehelp.backend.actions.entity.ActionCategory;
 import com.onehelp.backend.organizations.entity.OrganizationStatus;
 import com.onehelp.backend.organizations.entity.OrganizationType;
 import com.onehelp.backend.organizations.repository.OrganizationRepository;
@@ -155,7 +155,7 @@ class OrganizationsIntegrationTest {
                 "https://example.org",
                 "Some address 12",
                 "Athens",
-                Set.of(OrganizationCategory.SOCIAL),
+                Set.of(ActionCategory.SOCIAL),
                 "We would like to help volunteers coordinate better in our community.",
                 acceptedTerms);
     }
@@ -172,7 +172,7 @@ class OrganizationsIntegrationTest {
                 "https://example.org",
                 "Some address 12",
                 "Athens",
-                Set.of(OrganizationCategory.SOCIAL),
+                Set.of(ActionCategory.SOCIAL),
                 "We would like to help volunteers coordinate better in our community.");
     }
 

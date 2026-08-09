@@ -10,8 +10,6 @@ import LoadingState from '@/components/feedback/LoadingState.vue'
 import ErrorState from '@/components/feedback/ErrorState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications.store'
-import { useParticipationStore } from '@/features/participation/stores/participation.store'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
 import {
   ROUTES,
   organizerActionDetailsPath,
@@ -29,7 +27,6 @@ import StatusTransitionDialog from '../components/StatusTransitionDialog.vue'
 const { t, locale } = useI18n()
 const router = useRouter()
 const organizerStore = useOrganizerStore()
-const participationStore = useParticipationStore()
 const notificationsStore = useNotificationsStore()
 
 const transitionTarget = ref(null)
@@ -41,16 +38,14 @@ onMounted(() => {
 const isLoading = computed(() => !organizerStore.isInitialized || organizerStore.loading)
 
 const summary = computed(() => {
-  void participationStore.countVersion
   const actions = organizerStore.actions
   return {
     totalActions: actions.length,
     published: actions.filter((action) => action.organizerStatus === ORGANIZER_ACTION_STATUS.PUBLISHED).length,
     drafts: actions.filter((action) => action.organizerStatus === ORGANIZER_ACTION_STATUS.DRAFT).length,
-    confirmedParticipants: actions.reduce(
-      (total, action) => total + action.registeredCount + getLocalConfirmedCount(action.id),
-      0
-    )
+    // registeredCount is computed server-side from real confirmed
+    // participations (ADR-5) — no client-side overlay needed anymore.
+    confirmedParticipants: actions.reduce((total, action) => total + action.registeredCount, 0)
   }
 })
 

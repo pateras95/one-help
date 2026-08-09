@@ -39,11 +39,6 @@ export const useOrganizerStore = defineStore('organizer', () => {
     return authStore.hasRole(ROLES.ORGANIZER) ? authStore.currentUser.id : null
   }
 
-  function currentOrganizerName() {
-    const user = authStore.currentUser
-    return user ? `${user.firstName} ${user.lastName}` : ''
-  }
-
   async function loadActions() {
     const id = currentOrganizerId()
     if (!id) {
@@ -55,7 +50,7 @@ export const useOrganizerStore = defineStore('organizer', () => {
     loading.value = true
     error.value = null
     try {
-      const result = await getOrganizerActions(id)
+      const result = await getOrganizerActions()
       // The active user may have changed while this request was in
       // flight (e.g. logout mid-save) — don't repopulate state for a
       // user who is no longer the current organizer.
@@ -77,7 +72,7 @@ export const useOrganizerStore = defineStore('organizer', () => {
     selectedActionError.value = null
     selectedAction.value = null
     try {
-      const result = await getOrganizerActionById(id, actionId)
+      const result = await getOrganizerActionById(actionId)
       if (currentOrganizerId() === id) selectedAction.value = result
     } catch (err) {
       if (currentOrganizerId() === id) selectedActionError.value = err.message
@@ -92,7 +87,7 @@ export const useOrganizerStore = defineStore('organizer', () => {
     participantsError.value = null
     participants.value = []
     try {
-      const result = await getOrganizerActionParticipants(id, actionId)
+      const result = await getOrganizerActionParticipants(actionId)
       if (currentOrganizerId() === id) participants.value = result
     } catch (err) {
       if (currentOrganizerId() === id) participantsError.value = err.message
@@ -108,7 +103,7 @@ export const useOrganizerStore = defineStore('organizer', () => {
     loading.value = true
     error.value = null
     try {
-      const created = await createOrganizerActionRequest(id, { ...payload, organizationName: currentOrganizerName() })
+      const created = await createOrganizerActionRequest(payload)
       if (currentOrganizerId() === id) actions.value.push(created)
       return created
     } catch (err) {
@@ -126,7 +121,7 @@ export const useOrganizerStore = defineStore('organizer', () => {
     loading.value = true
     error.value = null
     try {
-      const updated = await updateOrganizerActionRequest(id, actionId, payload)
+      const updated = await updateOrganizerActionRequest(actionId, payload)
       if (currentOrganizerId() === id) {
         const index = actions.value.findIndex((action) => action.id === actionId)
         if (index !== -1) actions.value[index] = updated
@@ -148,7 +143,7 @@ export const useOrganizerStore = defineStore('organizer', () => {
     loading.value = true
     error.value = null
     try {
-      const updated = await changeOrganizerActionStatusRequest(id, actionId, status)
+      const updated = await changeOrganizerActionStatusRequest(actionId, status)
       if (currentOrganizerId() === id) {
         const index = actions.value.findIndex((action) => action.id === actionId)
         if (index !== -1) actions.value[index] = updated

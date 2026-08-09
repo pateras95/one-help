@@ -13,8 +13,6 @@ import { useActionsStore } from '@/features/actions/stores/actions.store'
 import { getActionCategory } from '@/constants/actionCategories'
 import { ROUTES } from '@/constants/routes'
 import ParticipationPanel from '@/features/participation/components/ParticipationPanel.vue'
-import { useParticipationStore } from '@/features/participation/stores/participation.store'
-import { withOverlaidCount } from '@/features/participation/utils/participationCount'
 import ActionsMap from '@/features/map/components/ActionsMap.vue'
 import { hasValidCoordinates } from '@/features/map/utils/mapCoordinates'
 import { buildDirectionsUrl } from '@/features/map/utils/externalDirections'
@@ -23,27 +21,17 @@ import ReportActionCard from '@/features/actions/components/ReportActionCard.vue
 const { t, locale } = useI18n()
 const route = useRoute()
 const actionsStore = useActionsStore()
-const participationStore = useParticipationStore()
 
 const category = computed(() =>
   actionsStore.currentAction ? getActionCategory(actionsStore.currentAction.categoryId) : null
 )
 
-// Overlays the local (this-browser) confirmed participation count on top
-// of the base mock figure, and re-derives 'full' from that overlaid
-// count — the base action's own status can't know about joins made
-// only in localStorage. `countVersion` isn't read directly but is
-// listed so this recomputes after every join/cancel.
-const displayAction = computed(() => {
-  if (!actionsStore.currentAction) return null
-  void participationStore.countVersion
-  const overlaid = withOverlaidCount(actionsStore.currentAction)
-  const baseStatus = actionsStore.currentAction.status
-  const status = baseStatus === 'completed' || baseStatus === 'closed'
-    ? baseStatus
-    : overlaid.registeredCount >= overlaid.capacity ? 'full' : 'open'
-  return { ...overlaid, status }
-})
+// registeredCount/status are computed server-side from real confirmed
+// participations (ADR-5) — the store's currentAction is already
+// authoritative, no client-side overlay is needed or correct anymore.
+// After a join/cancel, ParticipationPanel's `@changed` re-fetches this
+// action so the displayed count/status stay live.
+const displayAction = computed(() => actionsStore.currentAction)
 
 const formattedDate = computed(() => {
   if (!displayAction.value) return ''
@@ -143,7 +131,7 @@ watch(() => route.params.actionId, load)
         </VCol>
 
         <VCol cols="12" md="4">
-          <ParticipationPanel :action="displayAction" class="mb-4" />
+          <ParticipationPanel :action="displayAction" class="mb-4" @changed="load" />
 
           <OHCard class="pa-5 mb-4">
             <h2 class="text-subtitle-2 font-weight-bold mb-3">{{ t('actions.details.whenTitle') }}</h2>

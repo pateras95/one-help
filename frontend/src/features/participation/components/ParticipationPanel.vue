@@ -18,6 +18,8 @@ const props = defineProps({
   }
 })
 
+const emit = defineEmits(['changed'])
+
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
 const participationStore = useParticipationStore()
@@ -58,6 +60,7 @@ async function confirmJoin() {
     await participationStore.join(props.action.id)
     notificationsStore.notify(t('participation.notifications.joinSuccess'), { type: 'success' })
     showJoinDialog.value = false
+    emit('changed')
   } catch (err) {
     notifyError(err)
     showJoinDialog.value = false
@@ -70,6 +73,7 @@ async function confirmCancel() {
     await participationStore.cancel(props.action.id)
     notificationsStore.notify(t('participation.notifications.cancelSuccess'), { type: 'success' })
     showCancelDialog.value = false
+    emit('changed')
   } catch (err) {
     notifyError(err)
     showCancelDialog.value = false

@@ -13,7 +13,7 @@ import com.onehelp.backend.organizations.dto.OrganizationResponse;
 import com.onehelp.backend.organizations.dto.OrganizerDemotionResponse;
 import com.onehelp.backend.organizations.dto.UpdateOrganizationRequest;
 import com.onehelp.backend.organizations.entity.Organization;
-import com.onehelp.backend.organizations.entity.OrganizationCategory;
+import com.onehelp.backend.actions.entity.ActionCategory;
 import com.onehelp.backend.organizations.entity.OrganizationStatus;
 import com.onehelp.backend.organizations.entity.OrganizationType;
 import com.onehelp.backend.organizations.exception.DuplicateOrganizationNameException;
@@ -68,7 +68,7 @@ class OrganizationServiceImplTest {
                 "https://hope.example",
                 "Some address 12",
                 "Athens",
-                Set.of(OrganizationCategory.SOCIAL),
+                Set.of(ActionCategory.SOCIAL),
                 "We would like to help volunteers coordinate better in our community.",
                 acceptedTerms);
     }
@@ -84,7 +84,7 @@ class OrganizationServiceImplTest {
                 "https://hope.example",
                 "Some address 12",
                 "Athens",
-                Set.of(OrganizationCategory.SOCIAL),
+                Set.of(ActionCategory.SOCIAL),
                 "We would like to help volunteers coordinate better in our community.");
     }
 

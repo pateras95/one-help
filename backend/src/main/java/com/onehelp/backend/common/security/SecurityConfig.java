@@ -36,7 +36,16 @@ public class SecurityConfig {
         "/actuator/health", "/actuator/health/**",
         "/swagger-ui.html", "/swagger-ui/**",
         "/v3/api-docs", "/v3/api-docs/**",
-        "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh"
+        "/api/v1/auth/register", "/api/v1/auth/login", "/api/v1/auth/refresh",
+        // Public, unauthenticated action discovery (ADR-13) — ActionsController only
+        // ever maps GET here. A single-segment wildcard (`/*`, not `/**`) matches
+        // `/api/v1/actions/{id}` but deliberately NOT `/api/v1/actions/{id}/participate`
+        // or `/participation` — those require authentication (ParticipationController,
+        // VOLUNTEER-only). A `/**` wildcard here would have made join/cancel reachable
+        // without a token at the URL-authorization layer (method-security
+        // `@PreAuthorize` would still reject it, but only as a second line of defense
+        // — this keeps the URL-level policy correct on its own).
+        "/api/v1/actions", "/api/v1/actions/*"
     };
 
     private final CorsProperties corsProperties;

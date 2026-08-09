@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -90,6 +91,28 @@ public class GlobalExceptionHandler {
                 "The request body is malformed or contains an invalid value.",
                 traceId);
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(body);
+    }
+
+    /**
+     * A {@code @Version} mismatch on update (two callers editing the same row
+     * concurrently) — translated by Spring Data into this exception regardless of
+     * which JPA provider threw the original {@code OptimisticLockException}.
+     * error-contract.md has documented {@code common.staleWrite} (409) as the
+     * cross-cutting code for this since the very first phase, but no handler
+     * existed yet to actually produce it — every versioned entity (users,
+     * organizations, and now actions) was silently falling through to a generic 500
+     * on a real concurrent-edit conflict until this handler was added.
+     */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiErrorResponse> handleStaleWrite(OptimisticLockingFailureException ex) {
+        String traceId = TraceIdFilter.currentTraceId();
+        log.warn("Optimistic lock conflict traceId={}", traceId);
+        ApiErrorResponse body = ApiErrorResponse.of(
+                HttpStatus.CONFLICT.value(),
+                "common.staleWrite",
+                "This record was changed by someone else. Please reload and try again.",
+                traceId);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body);
     }
 
     /**

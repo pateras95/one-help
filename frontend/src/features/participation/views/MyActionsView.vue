@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import OHPageHeader from '@/components/common/OHPageHeader.vue'
@@ -8,7 +8,6 @@ import LoadingState from '@/components/feedback/LoadingState.vue'
 import ErrorState from '@/components/feedback/ErrorState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications.store'
-import { getActionById } from '@/features/actions/services/actions.service'
 import { isPastDate } from '@/utils/date'
 import { ROUTES } from '@/constants/routes'
 import { useAttendanceStore } from '@/features/attendance/stores/attendance.store'
@@ -17,48 +16,18 @@ import { PARTICIPATION_STATUS } from '../utils/participationStatus'
 import { participationErrorKey } from '../utils/participationErrors'
 import MyActionCard from '../components/MyActionCard.vue'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const participationStore = useParticipationStore()
 const attendanceStore = useAttendanceStore()
 const notificationsStore = useNotificationsStore()
 
 const tab = ref('upcoming')
-const resolvedActions = ref({})
-const resolving = ref(false)
 const cancelTarget = ref(null)
 
-async function resolveActions() {
-  const ids = [...new Set(participationStore.participations.map((record) => record.actionId))]
-  if (!ids.length) {
-    resolvedActions.value = {}
-    return
-  }
-
-  resolving.value = true
-  try {
-    const actions = await Promise.all(ids.map((id) => getActionById(id, locale.value).catch(() => null)))
-    const map = {}
-    ids.forEach((id, index) => {
-      map[id] = actions[index]
-    })
-    resolvedActions.value = map
-  } finally {
-    resolving.value = false
-  }
-}
-
-onMounted(resolveActions)
-// `deep` because join/cancel mutate the array in place (push / index
-// assignment) rather than replacing it — a shallow watch wouldn't see those.
-watch(() => participationStore.participations, resolveActions, { deep: true })
-watch(locale, resolveActions)
-
-const entries = computed(() =>
-  participationStore.participations.map((participation) => ({
-    participation,
-    action: resolvedActions.value[participation.actionId] ?? null
-  }))
-)
+// The backend already embeds each participation's real Action summary
+// (`GET /participations/me`) — no per-row Action-detail fetch is needed here,
+// unlike the mock this replaced.
+const entries = computed(() => participationStore.entries)
 
 const upcoming = computed(() =>
   entries.value
@@ -92,7 +61,7 @@ const cancelled = computed(() =>
     )
 )
 
-const isLoading = computed(() => !participationStore.isInitialized || participationStore.loading || resolving.value)
+const isLoading = computed(() => !participationStore.isInitialized || participationStore.loading)
 
 function requestCancel(entry) {
   cancelTarget.value = entry

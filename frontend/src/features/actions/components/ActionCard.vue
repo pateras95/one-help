@@ -8,7 +8,6 @@ import OHButton from '@/components/common/OHButton.vue'
 import SignalStatusBadge from '@/components/common/SignalStatusBadge.vue'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import { useParticipationStore } from '@/features/participation/stores/participation.store'
-import { withOverlaidCount } from '@/features/participation/utils/participationCount'
 import { ROLES } from '@/constants/roles'
 
 const props = defineProps({
@@ -24,17 +23,10 @@ const participationStore = useParticipationStore()
 
 const category = computed(() => getActionCategory(props.action.categoryId))
 
-// Overlays the local confirmed-participation count on the base mock
-// figure, and re-derives 'full' the same way ActionDetailsView does, so
-// the list and details page can never disagree on a count/status.
-const displayAction = computed(() => {
-  void participationStore.countVersion
-  const overlaid = withOverlaidCount(props.action)
-  const status = props.action.status === 'completed' || props.action.status === 'closed'
-    ? props.action.status
-    : overlaid.registeredCount >= overlaid.capacity ? 'full' : 'open'
-  return { ...overlaid, status }
-})
+// registeredCount/status are computed server-side from real confirmed
+// participations (ADR-5) — the action prop is already authoritative, no
+// client-side overlay is needed or correct anymore.
+const displayAction = computed(() => props.action)
 
 const isJoined = computed(
   () => authStore.hasRole(ROLES.VOLUNTEER) && participationStore.isParticipating(props.action.id)

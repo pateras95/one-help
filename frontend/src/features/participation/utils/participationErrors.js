@@ -10,7 +10,9 @@ export const PARTICIPATION_ERROR = {
   ACTION_CLOSED: 'actionClosed',
   ACTION_FULL: 'actionFull',
   ALREADY_JOINED: 'alreadyJoined',
-  PARTICIPATION_NOT_FOUND: 'participationNotFound'
+  PARTICIPATION_NOT_FOUND: 'participationNotFound',
+  ACTION_NOT_MODERATED: 'actionNotModerated',
+  ORGANIZATION_NOT_APPROVED: 'organizationNotApproved'
 }
 
 const KNOWN_CODES = new Set(Object.values(PARTICIPATION_ERROR))

@@ -49,6 +49,8 @@ export default {
     actionFull: 'This action filled up before your participation could be confirmed.',
     alreadyJoined: 'You have already joined this action.',
     participationNotFound: 'No active participation was found to cancel.',
+    actionNotModerated: 'This action has not been approved for public participation yet.',
+    organizationNotApproved: "This action's organization is not currently approved.",
     generic: 'Something went wrong. Please try again.'
   },
   status: {

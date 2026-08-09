@@ -13,8 +13,6 @@ import { useNotificationsStore } from '@/stores/notifications.store'
 import { localizeField } from '@/features/organizer/utils/localizeField'
 import { getActionCategory } from '@/constants/actionCategories'
 import { actionDetailsPath } from '@/constants/routes'
-import { getAllUsers } from '@/features/auth/services/auth.service'
-import { getLocalConfirmedCount } from '@/features/participation/utils/participationCount'
 import { matchesSearchQuery } from '@/utils/normalizeSearchText'
 import OrganizerActionForm from '@/features/organizer/components/OrganizerActionForm.vue'
 import StatusTransitionDialog from '@/features/organizer/components/StatusTransitionDialog.vue'
@@ -34,11 +32,7 @@ const route = useRoute()
 const actionsStore = useAdminActionsStore()
 const notificationsStore = useNotificationsStore()
 
-const usersById = ref({})
-
 onMounted(async () => {
-  const users = await getAllUsers()
-  usersById.value = Object.fromEntries(users.map((user) => [user.id, user]))
   await actionsStore.fetchActions()
 })
 
@@ -62,8 +56,9 @@ function organizationName(action) {
   return action.organizationName ? localizeField(action.organizationName, locale.value) : t('admin.actions.noLinkedOrganization')
 }
 function organizerName(action) {
-  const user = usersById.value[action.organizerId]
-  return user ? `${user.firstName} ${user.lastName}` : t('admin.actions.noLinkedOwner')
+  return action.organizerFirstName
+    ? `${action.organizerFirstName} ${action.organizerLastName}`
+    : t('admin.actions.noLinkedOwner')
 }
 
 function formatDate(isoString) {
@@ -133,10 +128,7 @@ function closeEdit() {
   editDialog.value = { ...editDialog.value, open: false }
 }
 
-const editMinCapacity = computed(() => {
-  if (!editDialog.value.action) return 0
-  return editDialog.value.action.registeredCount + getLocalConfirmedCount(editDialog.value.action.id)
-})
+const editMinCapacity = computed(() => editDialog.value.action?.registeredCount ?? 0)
 
 async function handleEditSave(payload) {
   editDialog.value = { ...editDialog.value, saving: true }

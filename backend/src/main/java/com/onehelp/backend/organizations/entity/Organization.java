@@ -1,5 +1,6 @@
 package com.onehelp.backend.organizations.entity;
 
+import com.onehelp.backend.actions.entity.ActionCategory;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -87,7 +88,7 @@ public class Organization {
     @CollectionTable(name = "organization_categories", joinColumns = @JoinColumn(name = "organization_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "category", nullable = false, length = 20)
-    private Set<OrganizationCategory> categories = new LinkedHashSet<>();
+    private Set<ActionCategory> categories = new LinkedHashSet<>();
 
     @Column(name = "supporting_message", nullable = false, columnDefinition = "TEXT")
     private String supportingMessage;
