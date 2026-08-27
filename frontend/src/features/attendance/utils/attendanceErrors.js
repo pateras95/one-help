@@ -13,7 +13,8 @@ export const ATTENDANCE_ERROR = {
   ALREADY_CHECKED_IN: 'alreadyCheckedIn',
   NOT_CHECKED_IN: 'notCheckedIn',
   INVALID_TOKEN: 'invalidToken',
-  EXPIRED_TOKEN: 'expiredToken'
+  EXPIRED_TOKEN: 'expiredToken',
+  OUTSIDE_CHECK_IN_WINDOW: 'outsideCheckInWindow'
 }
 
 const KNOWN_CODES = new Set(Object.values(ATTENDANCE_ERROR))

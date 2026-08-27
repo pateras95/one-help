@@ -35,6 +35,15 @@ public interface ParticipationRepository extends JpaRepository<Participation, UU
     Optional<Participation> findForUpdate(
             @Param("userId") UUID userId, @Param("actionId") UUID actionId, @Param("status") ParticipationStatus status);
 
+    /** Locks a participation row by its own id for the duration of a check-in
+     * (transactions-and-integrity.md § QR / manual check-in) — held from the
+     * "no existing attendance row" check through the attendance insert, so two
+     * concurrent check-in attempts for the same participation (double-tap, or a
+     * manual/QR race) cannot both pass the duplicate-check-in guard. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Participation p where p.id = :id")
+    Optional<Participation> findByIdForUpdate(@Param("id") UUID id);
+
     @Query("select p from Participation p where p.userId = :userId and (:status is null or p.status = :status)")
     Page<Participation> findForUser(
             @Param("userId") UUID userId, @Param("status") ParticipationStatus status, Pageable pageable);

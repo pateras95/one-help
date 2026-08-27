@@ -18,6 +18,7 @@ export default {
     notCheckedIn: 'Δεν υπάρχει ενεργό check-in για check-out.',
     invalidToken: 'Ο κωδικός QR δεν είναι έγκυρος.',
     expiredToken: 'Ο κωδικός QR έχει λήξει.',
+    outsideCheckInWindow: 'Το check-in δεν είναι ακόμη διαθέσιμο για αυτή τη δράση.',
     generic: 'Κάτι πήγε στραβά. Δοκίμασε ξανά.'
   },
   checkIn: {

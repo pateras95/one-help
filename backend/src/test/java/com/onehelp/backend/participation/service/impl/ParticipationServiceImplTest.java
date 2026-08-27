@@ -12,6 +12,8 @@ import com.onehelp.backend.actions.entity.ActionModerationStatus;
 import com.onehelp.backend.actions.mapper.ActionMapper;
 import com.onehelp.backend.actions.repository.ActionModerationRepository;
 import com.onehelp.backend.actions.repository.ActionRepository;
+import com.onehelp.backend.attendance.mapper.AttendanceMapper;
+import com.onehelp.backend.attendance.repository.AttendanceRepository;
 import com.onehelp.backend.organizations.entity.Organization;
 import com.onehelp.backend.organizations.entity.OrganizationStatus;
 import com.onehelp.backend.organizations.repository.OrganizationRepository;
@@ -53,9 +55,13 @@ class ParticipationServiceImplTest {
     private OrganizationRepository organizationRepository;
 
     @Mock
+    private AttendanceRepository attendanceRepository;
+
+    @Mock
     private ActionMapper actionMapper;
 
     private final ParticipationMapper participationMapper = new ParticipationMapper();
+    private final AttendanceMapper attendanceMapper = new AttendanceMapper();
 
     private ParticipationServiceImpl service;
 
@@ -70,8 +76,10 @@ class ParticipationServiceImplTest {
                 actionRepository,
                 actionModerationRepository,
                 organizationRepository,
+                attendanceRepository,
                 actionMapper,
-                participationMapper);
+                participationMapper,
+                attendanceMapper);
     }
 
     private Action joinableAction(int capacity) {

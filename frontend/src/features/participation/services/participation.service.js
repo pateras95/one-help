@@ -10,11 +10,12 @@ import { PARTICIPATION_ERROR } from '../utils/participationErrors'
  * identity from the bearer token; the volunteer-only role check is enforced
  * server-side too (the mock never checked this at all).
  *
- * `getParticipationById(participationId)` has no real backend equivalent yet (there
- * is no `GET /participations/{id}` endpoint) — it's a temporary seam kept only for
- * `attendance.service.js`'s manual check-in path, which stays mocked until its own
- * backend phase. See docs/backend-discovery/api-participation.md § Attendance
- * boundary.
+ * The former `getParticipationById(participationId)` stub is gone — the Attendance &
+ * QR phase closed that seam by having `POST /attendance/check-in/manual` accept a
+ * `participationId` directly and resolve/authorize it entirely server-side
+ * (`ParticipationRepository.findById` + an ownership check against the authenticated
+ * organizer), so the frontend never needs to look up a participation by its bare id
+ * at all. See docs/backend-discovery/api-attendance-and-qr.md.
  */
 
 const CODE_MAP = {
@@ -89,19 +90,6 @@ export async function getParticipation(_userId, actionId) {
     if (apiError.code === 'participation.participationNotFound') return null
     throw toDomainError(err)
   }
-}
-
-/**
- * No real backend endpoint exists for this yet (participations are only ever
- * looked up by action, never by their own bare id) — kept as a documented stub,
- * still accepting a `participationId` for call-site compatibility, so
- * `attendance.service.js`'s manual check-in path (mocked, out of scope this phase)
- * degrades gracefully to "not found" for a real participation instead of crashing.
- *
- * @returns {Promise<null>}
- */
-export async function getParticipationById() {
-  return null
 }
 
 /**

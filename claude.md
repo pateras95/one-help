@@ -30,9 +30,15 @@ administrator-triggered) — never a direct role edit; that same demotion now al
 deletes the organizer's real actions and their dependent real participations, and
 returns the real `actionsRemoved` count. A real `registeredCount`/`FULL` status is
 computed everywhere from real confirmed participations — no client-side count
-overlay remains anywhere in the Actions/Participation UI. Every other domain
-(attendance, QR, reports, admin activity) remains frontend-only and must keep using
-local mock data and mock service modules until that domain's own backend phase ships
+overlay remains anywhere in the Actions/Participation UI. Attendance & QR check-in
+are also now live against the real backend (`POST /attendance/check-in/qr`,
+`POST /attendance/check-in/manual`, `POST /attendance/{id}/check-out`,
+`GET/POST /organizer/actions/{id}/qr-token`, `POST /attendance/validate-token`,
+`GET /attendance/me` — see `docs/backend-discovery/api-attendance-and-qr.md` for the
+contracts); the organizer demotion cascade now also deletes the organizer's real
+attendance records and QR sessions for their own actions. Every other domain
+(reports, admin activity) remains frontend-only and must keep using local mock data
+and mock service modules until that domain's own backend phase ships
 (`docs/backend-architecture/local-development-and-integration.md` § Incremental
 implementation order). Do not implement backend code for those domains from the
 frontend side of this repository.
@@ -527,20 +533,30 @@ Use reusable feedback components for:
 
 ## QR check-in
 
-QR check-in is part of a later frontend milestone.
+QR check-in is live against the real backend (`docs/backend-discovery/api-attendance-and-qr.md`).
 
-The planned frontend flow is:
+The actual flow:
 
-1. The volunteer opens the scanner screen.
-2. The volunteer scans a QR code.
-3. The frontend extracts a temporary token.
-4. A mock attendance service validates the token.
+1. The organizer generates/displays a QR code for their action (`POST
+   /organizer/actions/{id}/qr-token`) — the volunteer never generates their own QR
+   code; they scan the organizer's.
+2. The volunteer opens the scanner screen and scans the organizer's QR code.
+3. The frontend extracts the token and calls `POST /attendance/validate-token` to
+   resolve it to an action before confirming.
+4. The real backend validates the token's signature, expiry, current-ness (a
+   regenerated token invalidates the previous one), and the claimed organizer against
+   the action's real owner.
 5. A success or error state is displayed.
-6. Attendance history is updated through the mock service.
+6. Attendance history is updated through the real backend (`POST
+   /attendance/check-in/qr`, surfaced via `GET /attendance/me` and the organizer's
+   own `GET /organizer/actions/{id}/attendance`).
 
-Do not encode sensitive personal information in QR mock data.
+No sensitive personal information is encoded in the QR token — it carries only
+`actionId`/`organizerId`/`jti`, never a participant identity, password, or session
+token.
 
-Do not use a plain numeric database ID as the planned production QR mechanism.
+The QR token is a signed JWT (HS256, reusing the same signer the access token uses),
+never a plain numeric database ID.
 
 ## Testing
 

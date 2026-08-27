@@ -34,19 +34,28 @@ Browser  ──HTTP──▶  Frontend (Vite dev server, port 5173)
 The frontend never talks to MySQL directly — it only calls the backend's REST API. The
 backend is the only thing that ever touches the database.
 
-**Authentication, Users & Roles, Organizations & Organizer Applications, and Actions
-are live against the real backend** (`POST /auth/register`, `/login`, `/refresh`,
-`/logout`, `GET /auth/me`, `GET/PATCH /users/me`, the admin user directory at
-`/admin/users/**`, the organizer-application flow at `/organizer-applications/**`, the
-organizer's own organization at `/organizations/me`, admin organization review at
+**Authentication, Users & Roles, Organizations & Organizer Applications, Actions,
+Participation, and Attendance & QR check-in are all live against the real backend**
+(`POST /auth/register`, `/login`, `/refresh`, `/logout`, `GET /auth/me`,
+`GET/PATCH /users/me`, the admin user directory at `/admin/users/**`, the
+organizer-application flow at `/organizer-applications/**`, the organizer's own
+organization at `/organizations/me`, admin organization review at
 `/admin/organizations/**`, public action discovery at `/actions/**`, the organizer's own
-actions at `/organizer/actions/**`, and admin action moderation at `/admin/actions/**`
-— see `docs/backend-discovery/api-authentication.md`,
+actions at `/organizer/actions/**`, admin action moderation at `/admin/actions/**`,
+volunteer join/cancel at `/actions/{id}/participate`, "My Actions" at
+`/participations/me`, the organizer's own participant list at
+`/organizer/actions/{id}/participants`, QR generation/scanning at
+`/organizer/actions/{id}/qr-token` and `/attendance/check-in/qr`, organizer manual
+check-in/check-out at `/attendance/check-in/manual` and `/attendance/{id}/check-out`,
+and a caller's own attendance history at `/attendance/me` — see
+`docs/backend-discovery/api-authentication.md`,
 `docs/backend-discovery/api-users-and-roles.md`,
-`docs/backend-discovery/api-organizations.md`, and
-`docs/backend-discovery/api-actions.md`). Every other domain (participation,
-attendance, QR, reports, admin activity) still runs entirely on the frontend's own
-local mock data; each is wired up feature by feature (see § 16).
+`docs/backend-discovery/api-organizations.md`,
+`docs/backend-discovery/api-actions.md`,
+`docs/backend-discovery/api-participation.md`, and
+`docs/backend-discovery/api-attendance-and-qr.md`). Every other domain (reports,
+admin activity) still runs entirely on the frontend's own local mock data; each is
+wired up feature by feature (see § 16).
 
 ---
 
@@ -431,6 +440,81 @@ See `docs/backend-discovery/api-participation.md` for the full endpoint/error-co
 reference, and `docs/reports/2026-08-09-participation-backend-integration.md` for
 this phase's manual end-to-end verification (including the concurrent-join
 capacity-locking check).
+
+### Testing Attendance & QR Check-In
+
+With the backend, frontend, and MySQL all running, and a `PUBLISHED` +
+admin-`APPROVED` action already in hand with at least one real `CONFIRMED`
+volunteer participant (see above):
+
+```bash
+# Log in as the organizer, capture the access token
+ORGANIZER_TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"YOUR-ORGANIZER-EMAIL@example.local","password":"YOUR-OWN-PASSWORD"}' \
+  | python3 -c "import sys,json;print(json.load(sys.stdin)['accessToken'])")
+
+# Generate a QR check-in session for the action (always supersedes any previous one)
+curl -s -X POST http://localhost:8080/api/v1/organizer/actions/ACTION_ID/qr-token \
+  -H "Authorization: Bearer $ORGANIZER_TOKEN"
+# -> {"token": "<signed JWT>", "expiresAt": "..."}
+
+# Log in as the volunteer, capture the access token
+VOLUNTEER_TOKEN=$(curl -s -X POST http://localhost:8080/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"YOUR-VOLUNTEER-EMAIL@example.local","password":"YOUR-OWN-PASSWORD"}' \
+  | python3 -c "import sys,json;print(json.load(sys.stdin)['accessToken'])")
+
+# Validate the token without checking in (what the scanner's "confirm" screen calls)
+curl -s -X POST http://localhost:8080/api/v1/attendance/validate-token \
+  -H "Authorization: Bearer $VOLUNTEER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"token":"<the token from above>"}'
+
+# Check in via QR
+curl -s -X POST http://localhost:8080/api/v1/attendance/check-in/qr \
+  -H "Authorization: Bearer $VOLUNTEER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"token":"<the token from above>"}'
+
+# Scanning the same still-valid token again for the SAME volunteer -> 409 attendance.alreadyCheckedIn
+
+# The volunteer's own attendance history
+curl -s http://localhost:8080/api/v1/attendance/me -H "Authorization: Bearer $VOLUNTEER_TOKEN"
+
+# The organizer's real attendance list for the action
+curl -s http://localhost:8080/api/v1/organizer/actions/ACTION_ID/attendance \
+  -H "Authorization: Bearer $ORGANIZER_TOKEN"
+
+# Manual check-in for a different confirmed participant (organizer-recorded)
+curl -s -X POST http://localhost:8080/api/v1/attendance/check-in/manual \
+  -H "Authorization: Bearer $ORGANIZER_TOKEN" -H "Content-Type: application/json" \
+  -d '{"participationId":"PARTICIPATION_ID"}'
+
+# Check out an attendance record
+curl -s -X POST http://localhost:8080/api/v1/attendance/ATTENDANCE_ID/check-out \
+  -H "Authorization: Bearer $ORGANIZER_TOKEN"
+```
+
+To prove regeneration invalidates the previous token: call `POST
+.../qr-token` a second time, then retry `POST /attendance/check-in/qr` with the
+*first* token — expect `401 attendance.invalidToken`.
+
+`GET /organizer/actions/ACTION_ID/qr-token` always returns `404
+attendance.qrSessionNotFound` by design — the signed token itself is never persisted
+(see `docs/backend-discovery/api-attendance-and-qr.md` § QR security model). This is
+expected, not a bug.
+
+Directly in MySQL, to confirm a check-in persisted:
+
+```sql
+SELECT id, participation_id, action_id, user_id, status, checked_in_at, check_in_method, recorded_by_organizer_id
+FROM attendance WHERE action_id = 'ACTION_ID';
+SELECT action_id, token_id, issued_at, expires_at, issued_by_organizer_id FROM qr_check_in_tokens;
+```
+
+See `docs/backend-discovery/api-attendance-and-qr.md` for the full endpoint/error-code
+reference, and `docs/reports/2026-08-27-attendance-and-qr-backend-integration.md` for
+this phase's manual end-to-end verification (including the concurrent-check-in
+duplicate-prevention check and the organizer demotion cascade).
 
 ---
 

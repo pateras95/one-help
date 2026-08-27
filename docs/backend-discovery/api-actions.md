@@ -258,5 +258,12 @@ role.
 `getOrganizerActionParticipants` calls the real
 `GET /organizer/actions/{id}/participants` endpoint, and every
 `registeredCount`/`FULL` display across public/organizer/admin views reflects real
-confirmed participations. Reports/Attendance remain on their existing mocks —
-those backend domains are still explicitly out of scope.
+confirmed participations.
+
+**Attendance & QR check-in are now real too** (`docs/backend-discovery/api-attendance-and-qr.md`)
+— this does not change any Action response DTO directly (`ActionSummaryResponse`/
+`ActionDetailsResponse`/`OrganizerActionResponse` are all unchanged); attendance
+state is surfaced instead through `MyActionResponse.attendance`/
+`OrganizerParticipantResponse.attendance` in the Participation domain. Reports/Admin
+Activity remain on their existing mocks — that backend domain is still explicitly
+out of scope.

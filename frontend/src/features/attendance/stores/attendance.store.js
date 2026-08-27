@@ -167,8 +167,8 @@ export const useAttendanceStore = defineStore('attendance', () => {
   }
 
   /** Thin pass-through so components go through the store like everywhere else, even though this call needs no shared state. */
-  async function validateToken(token) {
-    return validateCheckInToken(token)
+  async function validateToken(token, lang) {
+    return validateCheckInToken(token, lang)
   }
 
   /** Clears in-memory state (e.g. on logout) — persisted records are untouched. */

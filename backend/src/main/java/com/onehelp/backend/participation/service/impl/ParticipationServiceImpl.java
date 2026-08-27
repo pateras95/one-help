@@ -7,6 +7,10 @@ import com.onehelp.backend.actions.entity.ActionModerationStatus;
 import com.onehelp.backend.actions.mapper.ActionMapper;
 import com.onehelp.backend.actions.repository.ActionModerationRepository;
 import com.onehelp.backend.actions.repository.ActionRepository;
+import com.onehelp.backend.attendance.dto.AttendanceResponse;
+import com.onehelp.backend.attendance.entity.Attendance;
+import com.onehelp.backend.attendance.mapper.AttendanceMapper;
+import com.onehelp.backend.attendance.repository.AttendanceRepository;
 import com.onehelp.backend.common.web.PageResponse;
 import com.onehelp.backend.organizations.entity.Organization;
 import com.onehelp.backend.organizations.entity.OrganizationStatus;
@@ -56,22 +60,28 @@ public class ParticipationServiceImpl implements ParticipationService {
     private final ActionRepository actionRepository;
     private final ActionModerationRepository actionModerationRepository;
     private final OrganizationRepository organizationRepository;
+    private final AttendanceRepository attendanceRepository;
     private final ActionMapper actionMapper;
     private final ParticipationMapper participationMapper;
+    private final AttendanceMapper attendanceMapper;
 
     public ParticipationServiceImpl(
             ParticipationRepository participationRepository,
             ActionRepository actionRepository,
             ActionModerationRepository actionModerationRepository,
             OrganizationRepository organizationRepository,
+            AttendanceRepository attendanceRepository,
             ActionMapper actionMapper,
-            ParticipationMapper participationMapper) {
+            ParticipationMapper participationMapper,
+            AttendanceMapper attendanceMapper) {
         this.participationRepository = participationRepository;
         this.actionRepository = actionRepository;
         this.actionModerationRepository = actionModerationRepository;
         this.organizationRepository = organizationRepository;
+        this.attendanceRepository = attendanceRepository;
         this.actionMapper = actionMapper;
         this.participationMapper = participationMapper;
+        this.attendanceMapper = attendanceMapper;
     }
 
     @Override
@@ -161,11 +171,20 @@ public class ParticipationServiceImpl implements ParticipationService {
                 .stream()
                 .collect(Collectors.toMap(Action::getId, Function.identity()));
 
+        // Batch-fetched, never a per-row query (PART 9 — no N+1 attendance calls).
+        Map<UUID, Attendance> attendanceByParticipationId = attendanceRepository
+                .findByParticipationIdIn(page.getContent().stream().map(Participation::getId).toList())
+                .stream()
+                .collect(Collectors.toMap(Attendance::getParticipationId, Function.identity()));
+
         return PageResponse.of(page.map(participation -> {
             Action action = actionsById.get(participation.getActionId());
+            Attendance attendance = attendanceByParticipationId.get(participation.getId());
+            AttendanceResponse attendanceResponse = attendance == null ? null : attendanceMapper.toResponse(attendance, false);
             return new MyActionResponse(
                     participationMapper.toResponse(participation),
-                    action == null ? null : actionMapper.toSummaryFromAction(action));
+                    action == null ? null : actionMapper.toSummaryFromAction(action),
+                    attendanceResponse);
         }));
     }
 }

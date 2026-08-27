@@ -18,6 +18,7 @@ export default {
     notCheckedIn: 'There is no active check-in to check out from.',
     invalidToken: 'This QR code is not valid.',
     expiredToken: 'This QR code has expired.',
+    outsideCheckInWindow: 'Check-in is not open for this action yet.',
     generic: 'Something went wrong. Please try again.'
   },
   checkIn: {

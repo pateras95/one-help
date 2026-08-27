@@ -7,6 +7,8 @@ import static org.mockito.Mockito.when;
 
 import com.onehelp.backend.actions.entity.Action;
 import com.onehelp.backend.actions.repository.ActionRepository;
+import com.onehelp.backend.attendance.repository.AttendanceRepository;
+import com.onehelp.backend.attendance.repository.QrCheckInTokenRepository;
 import com.onehelp.backend.auth.service.RefreshTokenService;
 import com.onehelp.backend.organizations.dto.OrganizerDemotionResponse;
 import com.onehelp.backend.organizations.entity.Organization;
@@ -49,6 +51,12 @@ class OrganizerDemotionServiceImplTest {
     private ParticipationRepository participationRepository;
 
     @Mock
+    private AttendanceRepository attendanceRepository;
+
+    @Mock
+    private QrCheckInTokenRepository qrCheckInTokenRepository;
+
+    @Mock
     private RefreshTokenService refreshTokenService;
 
     private OrganizerDemotionServiceImpl service;
@@ -56,7 +64,13 @@ class OrganizerDemotionServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new OrganizerDemotionServiceImpl(
-                organizationRepository, userRepository, actionRepository, participationRepository, refreshTokenService);
+                organizationRepository,
+                userRepository,
+                actionRepository,
+                participationRepository,
+                attendanceRepository,
+                qrCheckInTokenRepository,
+                refreshTokenService);
     }
 
     @Test
@@ -146,5 +160,72 @@ class OrganizerDemotionServiceImplTest {
         // participation in some other organization's action is a disjoint action id,
         // never included here, so it is never at risk of deletion.
         assertThat(actionIdsCaptor.getValue()).containsExactly(ownAction);
+    }
+
+    /**
+     * The Attendance & QR phase's own cascade step (transactions-and-integrity.md
+     * § Organizer demotion cascade) — {@code attendance}/{@code qr_check_in_tokens}
+     * rows for the demoted organizer's OWN actions must be deleted, in the same
+     * transaction, right after the participation delete.
+     */
+    @Test
+    void demoteCascadesAttendanceAndQrTokenDeletionForOwnedActions() {
+        UUID organizerUserId = UUID.randomUUID();
+        Organization organization = new Organization(UUID.randomUUID(), organizerUserId);
+        User organizer = new User(organizerUserId, "Org", "Anizer", "org@onehelp.local", "hash");
+        organizer.setRole(UserRole.ORGANIZER);
+
+        List<Action> ownedActions =
+                List.of(new Action(UUID.randomUUID(), organization.getId()), new Action(UUID.randomUUID(), organization.getId()));
+
+        when(organizationRepository.findByOrganizerUserIdForUpdate(organizerUserId))
+                .thenReturn(Optional.of(organization));
+        when(userRepository.findById(organizerUserId)).thenReturn(Optional.of(organizer));
+        when(actionRepository.findByOrganizationId(organization.getId())).thenReturn(ownedActions);
+
+        service.demote(organizerUserId, organizerUserId);
+
+        List<UUID> ownActionIds = ownedActions.stream().map(Action::getId).toList();
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UUID>> attendanceIdsCaptor = ArgumentCaptor.forClass(List.class);
+        verify(attendanceRepository).deleteByActionIdIn(attendanceIdsCaptor.capture());
+        assertThat(attendanceIdsCaptor.getValue()).containsExactlyInAnyOrderElementsOf(ownActionIds);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UUID>> qrTokenIdsCaptor = ArgumentCaptor.forClass(List.class);
+        verify(qrCheckInTokenRepository).deleteByActionIdIn(qrTokenIdsCaptor.capture());
+        assertThat(qrTokenIdsCaptor.getValue()).containsExactlyInAnyOrderElementsOf(ownActionIds);
+    }
+
+    /** Mirrors {@link #demoteNeverDeletesParticipationsForAnotherOrganizationsActions()}
+     * for attendance/QR — only this organization's own action id is ever passed to
+     * either repository, so an attendance/QR row belonging to some other
+     * organization's action is never at risk of deletion here. */
+    @Test
+    void demoteNeverDeletesAttendanceOrQrTokensForAnotherOrganizationsActions() {
+        UUID organizerUserId = UUID.randomUUID();
+        Organization organization = new Organization(UUID.randomUUID(), organizerUserId);
+        User organizer = new User(organizerUserId, "Org", "Anizer", "org@onehelp.local", "hash");
+        organizer.setRole(UserRole.ORGANIZER);
+
+        UUID ownAction = UUID.randomUUID();
+        when(organizationRepository.findByOrganizerUserIdForUpdate(organizerUserId))
+                .thenReturn(Optional.of(organization));
+        when(userRepository.findById(organizerUserId)).thenReturn(Optional.of(organizer));
+        when(actionRepository.findByOrganizationId(organization.getId()))
+                .thenReturn(List.of(new Action(ownAction, organization.getId())));
+
+        service.demote(organizerUserId, organizerUserId);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UUID>> attendanceIdsCaptor = ArgumentCaptor.forClass(List.class);
+        verify(attendanceRepository).deleteByActionIdIn(attendanceIdsCaptor.capture());
+        assertThat(attendanceIdsCaptor.getValue()).containsExactly(ownAction);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<UUID>> qrTokenIdsCaptor = ArgumentCaptor.forClass(List.class);
+        verify(qrCheckInTokenRepository).deleteByActionIdIn(qrTokenIdsCaptor.capture());
+        assertThat(qrTokenIdsCaptor.getValue()).containsExactly(ownAction);
     }
 }

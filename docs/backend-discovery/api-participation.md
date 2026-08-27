@@ -272,31 +272,38 @@ elsewhere. Verified by both a unit test (mocked repositories, asserts the exact
 action-id list passed to `deleteByActionIdIn`) and a real-MySQL integration test
 (`demotionDeletesParticipationsForOwnedActionsButPreservesUnrelatedVolunteerHistory`).
 
-## Attendance/QR boundary
+## Attendance/QR boundary (resolved — see api-attendance-and-qr.md)
 
-Attendance and QR remain fully mocked this phase (explicitly out of scope) —
-`attendance.service.js` still resolves actions via the old
-`organizer/mocks/organizerActions.storage.js` fixture chain, never the real
-backend. It has two remaining calls into the (now-real)
-`participation.service.js`:
+**Update from the Attendance & QR phase**: Attendance and QR are now real
+(`docs/backend-discovery/api-attendance-and-qr.md`). The two remaining calls this
+section used to describe are both closed:
 
-- `getParticipation(userId, actionId)` — kept, now backed by the real
-  `GET /actions/{actionId}/participation` endpoint. Behaviorally correct for its
-  one call site (self-service QR check-in, where `userId` is always the currently
-  authenticated caller's own id anyway — the real endpoint has no way to look up
-  anyone else's participation regardless of what's passed).
-- `getParticipationById(participationId)` — **temporary stub, always returns
-  `null`**. No real backend endpoint exists for "look up a participation by its
-  own bare id" (participations are only ever looked up by action). This means
-  organizer-side **manual check-in now always fails gracefully** ("participation
-  not found") for a real participant, until Attendance's own backend phase adds
-  the missing lookup (or this seam is revisited). This is a genuine, intentional
-  regression scoped to the mocked Attendance domain — not a Participation bug —
-  and is the clearest remaining "temporary seam" this phase leaves behind.
+- `getParticipation(userId, actionId)` — unchanged, still backed by the real
+  `GET /actions/{actionId}/participation` endpoint.
+- `getParticipationById(participationId)` — the stub described below no longer
+  exists. It was **removed from `participation.service.js` entirely**, not
+  replaced with a real equivalent of the same shape: `POST
+  /attendance/check-in/manual` now accepts a `participationId` directly and
+  resolves/authorizes it entirely server-side (`ParticipationRepository.findById`
+  + an ownership check against the authenticated organizer), so the frontend never
+  needs a "look up a participation by its bare id" call at all. See
+  api-attendance-and-qr.md § Manual check-in for the full resolution.
 
-No fake `checkedInAt` values are ever produced for real participations; Attendance
-UI reads its own mock store independently and simply shows "not checked in" for
-everything until its own phase.
+The rest of this section is kept for historical context (it described the seam this
+phase closed):
+
+> `getParticipationById(participationId)` — **temporary stub, always returns
+> `null`**. No real backend endpoint exists for "look up a participation by its
+> own bare id" (participations are only ever looked up by action). This means
+> organizer-side **manual check-in now always fails gracefully** ("participation
+> not found") for a real participant, until Attendance's own backend phase adds
+> the missing lookup (or this seam is revisited). This is a genuine, intentional
+> regression scoped to the mocked Attendance domain — not a Participation bug —
+> and is the clearest remaining "temporary seam" this phase leaves behind.
+
+`checkedInAt`/attendance state is now real everywhere Participation data is
+surfaced — see api-attendance-and-qr.md § My Actions / organizer participant
+attendance integration.
 
 ## Permissions
 
@@ -371,30 +378,37 @@ New shared helper: `services/normalizeApiParticipation.js`
 - `features/participation/utils/participationCount.js`
   (`getLocalConfirmedCount`/`withOverlaidCount` — zero remaining consumers)
 
-## Mock files retained (still load-bearing — Attendance/Reports out of scope)
+## Mock files retained (still load-bearing — Reports/Admin Activity out of scope)
+
+**Update from the Attendance & QR phase**: `attendance.service.js` no longer imports
+`actionVisibility.js` or `organizer/mocks/organizerActions.storage.js` — it is fully
+real now (see api-attendance-and-qr.md). Both remain load-bearing for other
+still-mocked domains:
 
 - `features/actions/utils/actionVisibility.js` — still imported by
-  `attendance.service.js`
+  `admin/mocks/*` consumers (see api-attendance-and-qr.md § Mocks retained)
 - `features/actions/mocks/actions.mock.js` — still imported by
   `organizer/mocks/organizerActions.storage.js`, `admin/mocks/actionModeration.storage.js`,
-  `admin/mocks/organizations.mock.js`, `attendance/utils/checkInWindow.js`
+  `admin/mocks/organizations.mock.js`
 - `features/organizer/mocks/organizerActions.storage.js` — still imported by
-  `attendance.service.js`, `admin/services/reports.service.js`,
-  `admin/mocks/organizations.storage.js`
+  `admin/services/reports.service.js`, `admin/mocks/organizations.storage.js`
+- `features/attendance/utils/checkInWindow.js` — retained, now a UI-only advisory
+  alongside the backend's own hard window enforcement (see api-attendance-and-qr.md
+  § Mocks retained)
 - All Admin Activity / Reports mocks (`admin/mocks/activityLog.storage.js`,
   `reports.storage.js`, `userStatus.storage.js`) — untouched, unrelated to
   Participation
 
-None of these were expanded, and none now influence any real Action or real
-Participation data — they remain confined to the still-mocked Attendance/Reports/
-Admin-Activity domains.
+None of these were expanded, and none now influence any real Action, Participation,
+or Attendance data — they remain confined to the still-mocked Reports/Admin-Activity
+domains.
 
 ## Known limitations
 
 - No admin participation-management UI/endpoints (not required this phase).
 - No waiting list, no notifications on capacity events.
-- Manual check-in against a real participation is not currently possible (see §
-  Attendance boundary) — resolved when Attendance gets its own backend phase.
+- Manual check-in against a real participation is now possible — resolved by the
+  Attendance & QR phase, see api-attendance-and-qr.md § Manual check-in.
 - `participation.invalidRequest` is specified but currently unreachable (no
   request body to validate).
 

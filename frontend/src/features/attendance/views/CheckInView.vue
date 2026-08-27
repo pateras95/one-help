@@ -45,17 +45,17 @@ const formattedActionDate = computed(() => {
   })
   return formatter.format(new Date(resolvedAction.value.date))
 })
-const resolvedActionTitle = computed(() => {
-  if (!resolvedAction.value) return ''
-  return resolvedAction.value.title[locale.value === 'en' ? 'en' : 'el'] ?? resolvedAction.value.title.el
-})
+// `resolvedAction` is a `normalizeApiActionSummary` result — already localized to
+// whatever `locale.value` was at the moment the token was validated, unlike the
+// mock's own raw bilingual `{el, en}` title object.
+const resolvedActionTitle = computed(() => resolvedAction.value?.title ?? '')
 
 async function handleToken(token) {
   if (validating.value) return
   pendingToken.value = token
   validating.value = true
   try {
-    const result = await attendanceStore.validateToken(token)
+    const result = await attendanceStore.validateToken(token, locale.value)
     resolvedAction.value = result.action
 
     const participation = participationStore.getByActionId(result.action.id)
