@@ -101,10 +101,12 @@ one-help/
 ```
 
 - **`/frontend`** — everything the browser runs. `src/features/` holds feature-oriented
-  code (components, mock services, Pinia stores per domain). Currently runs entirely on
-  local mock data; no real backend calls yet.
+  code (components, services, Pinia stores per domain). Authentication, Users & Roles,
+  Organizations, Actions, Participation, and Attendance & QR check-in all call the real
+  backend now; only Reports and Admin Activity still run on local mock data.
 - **`/backend`** — the Spring Boot project. `src/main/java/com/onehelp/backend/` is the
-  Java source (organized by domain package: `users/`, `auth/`, `common/`).
+  Java source (organized by domain package: `auth/`, `users/`, `organizations/`,
+  `actions/`, `participation/`, `attendance/`, `common/`).
   `src/main/resources/` holds `application*.yml` and the Flyway migrations
   (`db/migration/`).
 - **`/docs`** — everything about *why* things are built the way they are:
@@ -573,6 +575,8 @@ changes afterward.
 V1__foundation_and_auth_schema.sql
 V2__organizations_schema.sql
 V3__actions_schema.sql
+V4__participations_schema.sql
+V5__attendance_and_qr_schema.sql
 ```
 
 **How to create a new migration:** add a new `.sql` file in that same folder with the
@@ -580,10 +584,10 @@ next version number. Never edit an already-applied file.
 
 **Naming convention:** `V<version>__<description>.sql` — capital `V`, the version
 number, **two** underscores, then a lowercase, underscore-separated description. Next
-one after `V3` would be:
+one after `V5` would be:
 
 ```
-V4__participation_schema.sql
+V6__something.sql
 ```
 
 **What should NEVER be done:**
@@ -734,12 +738,15 @@ into `~/.m2/wrapper/` — if that fails, check you have network access to
 
 ## 16. Future Development Flow
 
-This is the workflow the project follows from here on:
+This is the workflow the project has followed since the first backend phase, and
+continues to follow for whatever remains:
 
-- The **frontend already exists**, fully built against local mock data and mock
-  services.
-- The **backend will replace those mocks incrementally**, one feature/domain at a
-  time — never all at once.
+- The **frontend was originally built against local mock data and mock services**
+  for every domain.
+- The **backend replaces those mocks incrementally**, one feature/domain at a time —
+  never all at once. Six domains are done this way so far: Authentication, Users &
+  Roles, Organizations, Actions, Participation, and Attendance & QR check-in. Reports
+  and Admin Activity are the two domains still left on local mock data.
 - **Every completed backend feature is immediately connected to the existing
   frontend** (its mock service swapped for a real `axios` call) rather than left
   backend-only and integrated later.
@@ -748,3 +755,6 @@ This is the workflow the project follows from here on:
 - **Every backend feature is manually verified immediately after implementation** —
   through Swagger/curl at minimum, and through the connected frontend once that
   feature's mock has been swapped out — not left for a later, separate testing pass.
+
+See the root `README.md` § Implementation status, and `docs/reports/` for the dated
+report of each completed phase.
