@@ -81,7 +81,7 @@ set -a && source .env && set +a
 | **Apache HttpClient 5** (test scope) | Υποστηρίζει το `TestRestTemplate` στα integration tests — παρακάμπτει έναν περιορισμό του JDK `HttpURLConnection` με αποκρίσεις POST εκτός 2xx. |
 
 **Δεν χρησιμοποιείται**: PostgreSQL, TypeScript (το backend είναι έτσι κι αλλιώς
-μόνο Java), Docker για την ίδια την εφαρμογή (μόνο προαιρετικά για τοπική MySQL),
+μόνο Java), Docker στην τοπική ανάπτυξη (προαιρετικά μόνο για τοπική MySQL· το production image το χτίζει η Render από το `Dockerfile`),
 καμία αποθήκη NoSQL, καμία ουρά μηνυμάτων.
 
 ## Δομή project

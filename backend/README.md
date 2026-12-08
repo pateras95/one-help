@@ -78,8 +78,9 @@ Every dependency below is actually declared in `pom.xml` — nothing aspirationa
 | **JUnit 5 + Mockito + AssertJ** (via `spring-boot-starter-test`) | Unit and integration testing — see [Testing](#testing). |
 | **Apache HttpClient 5** (test scope) | Backs `TestRestTemplate` in integration tests — works around a JDK `HttpURLConnection` limitation with non-2xx POST responses. |
 
-**Not used**: PostgreSQL, TypeScript (backend is Java-only anyway), Docker for the
-application itself (only ever optional for local MySQL), any NoSQL store, any
+**Not used**: PostgreSQL, TypeScript (backend is Java-only anyway), Docker for local
+development (optional, only for local MySQL; the production image is built by Render from
+`Dockerfile`), any NoSQL store, any
 message queue.
 
 ## Project structure

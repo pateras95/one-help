@@ -56,6 +56,20 @@ flowchart TD
 περνάει μέσα από το REST API του backend. Το backend είναι το μόνο κομμάτι που
 αγγίζει ποτέ τη βάση δεδομένων.
 
+Το παραπάνω διάγραμμα είναι το περιβάλλον **τοπικής ανάπτυξης**. Η πραγματική
+(production) εγκατάσταση τρέχει σε δωρεάν πλάνα και έχει ως εξής:
+
+```mermaid
+flowchart LR
+    Browser["Browser"] --> Pages["Cloudflare Pages<br/>στατικό Vue + /api proxy"]
+    Pages -->|"/api/*"| Render["Render (Docker)<br/>Spring Boot backend"]
+    Render -->|"JDBC + TLS"| TiDB[("TiDB Cloud<br/>MySQL-συμβατή")]
+    GitHub["GitHub<br/>repo + Actions"] -.->|"deploy"| Pages
+    GitHub -.->|"αυτόματο deploy του main"| Render
+```
+
+Βλ. [Παραγωγική εγκατάσταση](#παραγωγική-εγκατάσταση-production) παρακάτω.
+
 ## Πώς σχετίζονται τα βασικά domains
 
 ```mermaid
@@ -85,15 +99,19 @@ erDiagram
 
 ```text
 one-help/
-├── frontend/    Εφαρμογή web Vue 3 + Vuetify 4
-├── backend/     REST API Spring Boot 3 + MySQL + Flyway
-└── docs/        Αποφάσεις αρχιτεκτονικής, συμβόλαια API ανά domain, και μια
-                 χρονολογημένη αναφορά για κάθε ολοκληρωμένη φάση εργασίας
+├── frontend/      Εφαρμογή web Vue 3 + Vuetify 4
+│   └── functions/   Cloudflare Pages Function: το proxy /api της παραγωγής
+├── backend/       REST API Spring Boot 3 + MySQL + Flyway (+ Dockerfile για παραγωγή)
+├── docs/          Αποφάσεις αρχιτεκτονικής, συμβόλαια API, οδηγοί παραγωγής, και
+│                  χρονολογημένη αναφορά για κάθε ολοκληρωμένη φάση εργασίας
+├── .github/workflows/   Pipelines CI και deployment
+├── render.yaml    Blueprint της Render (φιλοξενία backend)
+└── compose.yml    Προαιρετική τοπική MySQL (μόνο για ανάπτυξη)
 ```
 
-Δεν υπάρχει φάκελος `deployment/` ούτε απαίτηση για Docker για να τρέξει η ίδια η
-εφαρμογή — βλ. `backend/README_LOCAL.md` για το ακριβώς πού χρησιμοποιείται (και
-πού δεν χρησιμοποιείται) το Docker τοπικά.
+Το Docker **δεν** χρειάζεται για να τρέξει η εφαρμογή τοπικά — βλ.
+`backend/README_LOCAL.md`. Στην παραγωγή το backend τρέχει ως Docker image
+(`backend/Dockerfile`) που χτίζει η Render.
 
 ## Κατάσταση υλοποίησης
 
@@ -105,9 +123,9 @@ one-help/
 | Actions (δημόσια ανακάλυψη, διαχείριση από διοργανωτή, έλεγχος από admin) | ✅ Πραγματικό backend |
 | Participation (συμμετοχή/ακύρωση, χωρητικότητα, «Οι δράσεις μου») | ✅ Πραγματικό backend |
 | Attendance & QR Check-In | ✅ Πραγματικό backend |
-| Reports (volunteer problem reports + admin review) | ✅ Real backend |
-| Admin Activity log | ✅ Real backend |
-| Notifications (in-app, for organizers) | ✅ Real backend |
+| Reports (αναφορές προβλημάτων από εθελοντές + έλεγχος από admin) | ✅ Πραγματικό backend |
+| Admin Activity log | ✅ Πραγματικό backend |
+| Notifications (in-app, για διοργανωτές) | ✅ Πραγματικό backend |
 
 Κάθε domain με «✅ Πραγματικό backend» υποστηρίζεται από MySQL μέσω Spring Boot,
 χωρίς κανένα εναπομείναν localStorage/mock fallback στο frontend για αυτό το
@@ -121,7 +139,8 @@ domain. Βλ. `docs/reports/` για τη χρονολογημένη αναφο�
 | Frontend | Vue 3, Vuetify 4, Pinia, Vue Router, Vue I18n, Axios, Vite — καθαρή JavaScript, **χωρίς TypeScript** |
 | Backend | Java 21, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security, Bean Validation, JWT (jjwt), MapStruct, Lombok |
 | Βάση δεδομένων | MySQL 8, το schema διαχειρίζεται αποκλειστικά το Flyway |
-| Τοπική υποδομή | Maven Wrapper (δεν χρειάζεται ξεχωριστή εγκατάσταση Maven)· το Docker είναι προαιρετικό και χρησιμοποιείται μόνο για τοπική MySQL, ποτέ για την ίδια την εφαρμογή |
+| Τοπική υποδομή | Maven Wrapper (δεν χρειάζεται ξεχωριστή εγκατάσταση Maven)· το Docker είναι προαιρετικό και χρησιμοποιείται μόνο για τοπική MySQL |
+| Παραγωγή | Cloudflare Pages (frontend), Render Free (backend, Docker), TiDB Cloud Starter (βάση), GitHub Actions (CI/CD) |
 
 Βλ. `frontend/README.md` και `backend/README.md` για την πλήρη εικόνα, μαζί με το
 τι χρησιμοποιείται πραγματικά για κάθε κομμάτι.
@@ -134,7 +153,43 @@ domain. Βλ. `docs/reports/` για τη χρονολογημένη αναφο�
 από εκεί. Τα `frontend/README.md` και `backend/README.md` καλύπτουν το frontend και
 το backend ξεχωριστά σε μεγαλύτερο βάθος μόλις είστε έτοιμοι.
 
+## Παραγωγική εγκατάσταση (production)
+
+Το OneHelp τρέχει σε δωρεάν πλάνα, χωρίς δικό μας domain:
+
+| Κομμάτι | Πού | Διεύθυνση |
+|---|---|---|
+| Frontend | Cloudflare Pages (project `onehelp`) | https://onehelp-1wo.pages.dev |
+| Backend | Render (service `onehelp-backend`, Docker) | https://onehelp-backend.onrender.com |
+| Βάση | TiDB Cloud Starter (cluster `onehelp`, Frankfurt) | — (ιδιωτική, τα στοιχεία είναι στη Render) |
+
+- Ο browser μιλά μόνο με το domain του Pages· το `/api/*` προωθείται στη Render, ώστε τα
+  cookies σύνδεσης να είναι first-party.
+- Τα secrets υπάρχουν μόνο στα dashboards της Render, του Cloudflare και του GitHub —
+  ποτέ στο repo.
+- Η δωρεάν Render κοιμάται μετά από 15 λεπτά χωρίς κίνηση· ένα προγραμματισμένο workflow
+  του GitHub (`keepalive`) την ξυπνά.
+
+**Ό,τι χρειάζεται να βρεις ή να αλλάξεις στην παραγωγή — τι τρέχει πού, ποια
+μεταβλητή ρυθμίζεται σε ποιο dashboard, αντιμετώπιση προβλημάτων — βρίσκεται στο
+[`docs/production-infrastructure.md`](docs/production-infrastructure.md).** Ο οδηγός
+εγκατάστασης από το μηδέν είναι στο
+[`docs/deployment-free-tier.md`](docs/deployment-free-tier.md).
+
+## Πώς κάνω αλλαγές
+
+1. Φτιάξε branch, κάνε την αλλαγή και τρέξε τους ελέγχους τοπικά
+   (`cd frontend && npm run lint && npm run build`· `cd backend && ./mvnw verify`).
+2. Άνοιξε Pull Request προς το `main` — το workflow `ci` τρέχει τους ίδιους ελέγχους.
+3. Κάνε merge. Το frontend ξανανεβαίνει στο Cloudflare μέσω GitHub Actions και το
+   backend μέσω Render. Τα νέα migrations της βάσης τα εφαρμόζει το Flyway όταν ξεκινά
+   το backend (τρέξε πρώτα το χειροκίνητο workflow `db-preflight` για να τα ελέγξεις
+   πάνω στην TiDB).
+
 ## Χάρτης τεκμηρίωσης
+
+- `docs/production-infrastructure.md` — τι τρέχει πού στην παραγωγή και πώς αλλάζει
+- `docs/deployment-free-tier.md` — βήμα-βήμα εγκατάσταση παραγωγής από το μηδέν
 
 - `backend/README_LOCAL.md` — ο πλήρης οδηγός τοπικής εγκατάστασης (ξεκινήστε εδώ)
 - `frontend/README.md` — αρχιτεκτονική και συμβάσεις του frontend
