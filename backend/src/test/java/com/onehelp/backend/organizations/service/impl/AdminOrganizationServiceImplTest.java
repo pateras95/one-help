@@ -1,5 +1,8 @@
 package com.onehelp.backend.organizations.service.impl;
 
+import com.onehelp.backend.activity.service.ActivityLogService;
+import com.onehelp.backend.notifications.service.NotificationService;
+import com.onehelp.backend.common.security.CurrentUserProvider;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
@@ -35,6 +38,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AdminOrganizationServiceImplTest {
 
     @Mock
+    private ActivityLogService activityLog;
+
+    @Mock
+    private NotificationService notifications;
+
+    @Mock
+    private CurrentUserProvider currentUser;
+
+    @Mock
     private OrganizationRepository organizationRepository;
 
     @Mock
@@ -54,7 +66,14 @@ class AdminOrganizationServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new AdminOrganizationServiceImpl(
-                organizationRepository, userRepository, organizationMapper, refreshTokenService, organizerDemotionService);
+                organizationRepository,
+                userRepository,
+                organizationMapper,
+                refreshTokenService,
+                organizerDemotionService,
+                activityLog,
+                notifications,
+                currentUser);
     }
 
     private static User volunteer(UUID id) {

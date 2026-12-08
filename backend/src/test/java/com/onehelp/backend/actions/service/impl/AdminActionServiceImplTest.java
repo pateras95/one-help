@@ -1,5 +1,7 @@
 package com.onehelp.backend.actions.service.impl;
 
+import com.onehelp.backend.activity.service.ActivityLogService;
+import com.onehelp.backend.notifications.service.NotificationService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
@@ -32,6 +34,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class AdminActionServiceImplTest {
 
     @Mock
+    private ActivityLogService activityLog;
+
+    @Mock
+    private NotificationService notifications;
+
+    @Mock
     private ActionRepository actionRepository;
 
     @Mock
@@ -55,7 +63,9 @@ class AdminActionServiceImplTest {
                 actionModerationRepository,
                 actionModerationHistoryRepository,
                 organizationRepository,
-                actionMapper);
+                actionMapper,
+                activityLog,
+                notifications);
     }
 
     @Test

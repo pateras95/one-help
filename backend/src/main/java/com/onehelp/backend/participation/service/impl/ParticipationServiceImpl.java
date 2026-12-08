@@ -32,6 +32,7 @@ import com.onehelp.backend.participation.mapper.ParticipationMapper;
 import com.onehelp.backend.participation.repository.ParticipationRepository;
 import com.onehelp.backend.participation.service.ParticipationService;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -96,11 +97,11 @@ public class ParticipationServiceImpl implements ParticipationService {
         String volunteer = userRepository.findById(userId)
                 .map(u -> (u.getFirstName() + " " + u.getLastName()).trim())
                 .orElse("");
-        notifications.notify(
-                organizerUserId,
-                type,
-                Map.of("volunteer", volunteer, "title", action.getTitleEl(), "titleEn", action.getTitleEn()),
-                "/organizer/actions/" + action.getId() + "/participants");
+        Map<String, Object> params = new HashMap<>();
+        params.put("volunteer", volunteer);
+        params.put("title", action.getTitleEl() == null ? "" : action.getTitleEl());
+        params.put("titleEn", action.getTitleEn() == null ? "" : action.getTitleEn());
+        notifications.notify(organizerUserId, type, params, "/organizer/actions/" + action.getId() + "/participants");
     }
 
     @Override

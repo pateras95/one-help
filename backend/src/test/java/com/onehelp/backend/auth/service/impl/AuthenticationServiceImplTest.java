@@ -12,9 +12,8 @@ import com.onehelp.backend.auth.dto.LoginRequest;
 import com.onehelp.backend.auth.dto.RegisterRequest;
 import com.onehelp.backend.auth.entity.RefreshToken;
 import com.onehelp.backend.auth.exception.DuplicateEmailException;
-import com.onehelp.backend.auth.exception.InvalidPasswordException;
+import com.onehelp.backend.auth.exception.InvalidCredentialsException;
 import com.onehelp.backend.auth.exception.InvalidSessionException;
-import com.onehelp.backend.auth.exception.UnknownEmailException;
 import com.onehelp.backend.auth.service.AuthenticationService.IssuedSession;
 import com.onehelp.backend.auth.service.RefreshTokenService;
 import com.onehelp.backend.common.exception.AccountSuspendedException;
@@ -142,7 +141,7 @@ class AuthenticationServiceImplTest {
         when(userRepository.findByEmail("nobody@onehelp.local")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.login(new LoginRequest("nobody@onehelp.local", "x"), "test-agent"))
-                .isInstanceOf(UnknownEmailException.class);
+                .isInstanceOf(InvalidCredentialsException.class);
     }
 
     @Test
@@ -152,7 +151,7 @@ class AuthenticationServiceImplTest {
         when(passwordEncoder.matches("wrong", "hash")).thenReturn(false);
 
         assertThatThrownBy(() -> service.login(new LoginRequest(user.getEmail(), "wrong"), "test-agent"))
-                .isInstanceOf(InvalidPasswordException.class);
+                .isInstanceOf(InvalidCredentialsException.class);
     }
 
     @Test

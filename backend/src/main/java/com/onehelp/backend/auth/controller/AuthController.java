@@ -123,7 +123,7 @@ public class AuthController {
                 content = @Content(schema = @Schema(implementation = AuthResponse.class))),
         @ApiResponse(
                 responseCode = "401",
-                description = "auth.unknownEmail or auth.invalidPassword",
+                description = "auth.invalidCredentials",
                 content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
         @ApiResponse(
                 responseCode = "403",
