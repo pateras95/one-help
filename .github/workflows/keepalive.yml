@@ -1,0 +1,13 @@
+# Pings the backend so Render's free instance does not go to sleep (it sleeps after
+# 15 minutes without traffic, and a cold Spring Boot start takes 30+ seconds).
+# Add the repository secret BACKEND_URL (e.g. https://onehelp-backend.onrender.com).
+name: keepalive
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 "${{ secrets.BACKEND_URL }}/actuator/health" || true

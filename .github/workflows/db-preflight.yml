@@ -1,0 +1,48 @@
+# Manual check that the backend starts and ALL Flyway migrations apply on the real
+# TiDB Cloud database (it is MySQL-compatible, not MySQL — the schema uses a generated
+# column, foreign keys, CHECK constraints and a view). Run it from the Actions tab
+# BEFORE the first production deploy, and again after adding new migrations.
+#
+# Secrets required: TIDB_JDBC_URL, TIDB_USERNAME, TIDB_PASSWORD
+#   TIDB_JDBC_URL example:
+#   jdbc:mysql://<host>:4000/onehelp?sslMode=VERIFY_IDENTITY&serverTimezone=UTC&characterEncoding=UTF-8
+name: db-preflight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Start the backend (prod profile) against TiDB and wait for health
+        working-directory: backend
+        env:
+          SPRING_PROFILES_ACTIVE: prod
+          SPRING_DATASOURCE_URL: ${{ secrets.TIDB_JDBC_URL }}
+          DB_USERNAME: ${{ secrets.TIDB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.TIDB_PASSWORD }}
+          JWT_SECRET: preflight-only-secret-value-not-used-in-production-0123456789
+          CORS_ALLOWED_ORIGINS: http://localhost:5173
+          PORT: '8080'
+        run: |
+          ./mvnw -B -q -DskipTests package
+          java -jar target/onehelp-backend.jar > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/actuator/health | grep -q '"UP"'; then
+              echo "Backend is UP — migrations applied and schema validated."
+              grep -E "Successfully applied|Schema .* is up to date|Started OneHelp" ../backend.log || true
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Backend did not become healthy. Log follows:"
+          tail -n 120 ../backend.log
+          exit 1
