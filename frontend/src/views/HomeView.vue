@@ -38,7 +38,7 @@ function categoryTarget(categoryId) {
 
       <div class="oh-hero__grid">
         <div class="oh-hero__copy oh-reveal">
-          <span class="oh-eyebrow mb-5">
+          <span class="oh-eyebrow mb-3">
             <VIcon icon="mdi-star-four-points" size="12" aria-hidden="true" />
             {{ t('home.hero.eyebrow') }}
           </span>
@@ -47,11 +47,11 @@ function categoryTarget(categoryId) {
             <span v-if="headline.accent" class="oh-gradient-text">{{ headline.accent }}</span>
           </h1>
 
-          <p class="text-body-1 text-textSecondary mt-6 oh-measure oh-hero__lead">
+          <p class="text-body-1 text-textSecondary mt-4 oh-measure oh-hero__lead">
             {{ t('home.hero.lead') }}
           </p>
 
-          <div class="d-flex flex-column flex-sm-row ga-3 mt-8">
+          <div class="d-flex flex-column flex-sm-row ga-3 mt-6">
             <OHButton
               color="primary"
               size="x-large"
@@ -72,7 +72,7 @@ function categoryTarget(categoryId) {
             </OHButton>
           </div>
 
-          <ul class="oh-hero__trust mt-9" role="list">
+          <ul class="oh-hero__trust mt-6" role="list">
             <li v-for="key in trustKeys" :key="key">
               <VIcon icon="mdi-check-circle" size="18" color="success" aria-hidden="true" />
               <span>{{ t(`home.hero.${key}`) }}</span>
@@ -125,18 +125,17 @@ function categoryTarget(categoryId) {
 
     <OHSection
       center
-      eyebrow="OneHelp"
       :title="t('home.categories.title')"
       :subtitle="t('home.categories.subtitle')"
       class="oh-home-section"
     >
       <div class="oh-categories" role="list">
         <RouterLink
-          v-for="(category, index) in ACTION_CATEGORIES"
+          v-for="category in ACTION_CATEGORIES"
           :key="category.id"
           :to="categoryTarget(category.id)"
           class="oh-category-tile oh-card-interactive"
-          :class="{ 'oh-category-tile--wide': index === 0 }"
+          
           :style="{ '--accent': `var(--v-theme-${category.accent})` }"
           role="listitem"
           :aria-label="t('home.categories.viewActionsAriaLabel', { category: t(category.labelKey) })"
@@ -156,7 +155,6 @@ function categoryTarget(categoryId) {
 
     <OHSection
       center
-      eyebrow="OneHelp"
       :title="t('home.howItWorks.title')"
       :subtitle="t('home.howItWorks.subtitle')"
       class="oh-home-section"
@@ -205,11 +203,11 @@ function categoryTarget(categoryId) {
 .oh-hero {
   position: relative;
   isolation: isolate;
-  padding-block: 0 var(--oh-space-2xl);
+  padding-block: 0 var(--oh-space-lg);
 }
 
 @media (min-width: 960px) {
-  .oh-hero { padding-block: 0 var(--oh-space-3xl); }
+  .oh-hero { padding-block: 0 var(--oh-space-xl); }
 }
 
 .oh-hero__aurora {
@@ -232,7 +230,7 @@ function categoryTarget(categoryId) {
 .oh-hero__grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--oh-space-2xl);
+  gap: var(--oh-space-lg);
   align-items: center;
 }
 
@@ -271,7 +269,7 @@ function categoryTarget(categoryId) {
 
 .oh-hero__visual {
   position: relative;
-  min-height: 380px;
+  min-height: 300px;
 }
 
 .oh-preview {
@@ -376,7 +374,7 @@ function categoryTarget(categoryId) {
 
 /* ---------- Section rhythm ---------- */
 
-.oh-home-section { margin-top: var(--oh-space-2xl) !important; }
+.oh-home-section { margin-top: var(--oh-space-xl) !important; }
 
 /* ---------- Categories (bento) ---------- */
 
@@ -384,20 +382,19 @@ function categoryTarget(categoryId) {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--oh-space-md);
-  margin-top: var(--oh-space-xl);
+  margin-top: var(--oh-space-md);
   text-align: left;
 }
 
 @media (min-width: 600px) {
   .oh-categories { grid-template-columns: repeat(2, 1fr); }
-  .oh-category-tile--wide { grid-column: span 2; }
 }
 
 @media (min-width: 1100px) {
-  .oh-categories { grid-template-columns: repeat(6, 1fr); }
-  .oh-category-tile { grid-column: span 2; }
-  .oh-category-tile--wide { grid-column: span 3; }
-  .oh-category-tile:nth-child(2) { grid-column: span 3; }
+  .oh-categories { grid-template-columns: repeat(5, 1fr); }
+  .oh-category-tile,
+  .oh-category-tile--wide,
+  .oh-category-tile:nth-child(2) { grid-column: span 1; }
 }
 
 .oh-category-tile {
@@ -407,9 +404,9 @@ function categoryTarget(categoryId) {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--oh-space-lg);
-  min-height: 200px;
-  padding: var(--oh-space-lg);
+  gap: var(--oh-space-md);
+  min-height: 150px;
+  padding: var(--oh-space-md);
   border-radius: var(--oh-radius-xl);
   text-decoration: none;
   color: rgb(var(--v-theme-textPrimary));
@@ -457,7 +454,7 @@ function categoryTarget(categoryId) {
 .oh-journey {
   list-style: none;
   padding: 0;
-  margin: var(--oh-space-xl) 0 0;
+  margin: var(--oh-space-md) 0 0;
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--oh-space-md);
@@ -496,8 +493,8 @@ function categoryTarget(categoryId) {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  margin-top: var(--oh-space-2xl);
-  padding: var(--oh-space-xl) var(--oh-space-lg);
+  margin-top: var(--oh-space-xl);
+  padding: var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   background: var(--oh-gradient-operational);
   display: flex;
@@ -512,7 +509,7 @@ function categoryTarget(categoryId) {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: var(--oh-space-2xl);
+    padding: var(--oh-space-xl);
   }
 }
 

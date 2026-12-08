@@ -5,6 +5,7 @@ export default {
     signInMessage: 'Πρέπει να συνδεθείς για να δηλώσεις συμμετοχή σε αυτή τη δράση.',
     signInAction: 'Σύνδεση',
     join: 'Δήλωση συμμετοχής',
+    joinShort: 'Συμμετοχή',
     joining: 'Καταχώρηση...',
     confirmedTitle: 'Η συμμετοχή σου επιβεβαιώθηκε',
     confirmedMessage: 'Έχεις δηλώσει συμμετοχή σε αυτή τη δράση.',

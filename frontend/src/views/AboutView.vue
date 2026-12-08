@@ -69,13 +69,13 @@ const headline = computed(() => {
     <section class="oh-about-hero">
       <span class="oh-about-hero__aurora" aria-hidden="true" />
       <div class="oh-about-hero__inner oh-reveal">
-        <span class="oh-eyebrow mb-5">{{ t('pages.about.hero.eyebrow') }}</span>
+        <span class="oh-eyebrow mb-3">{{ t('pages.about.hero.eyebrow') }}</span>
         <h1 class="oh-about-hero__headline">
           {{ headline.lead }}
           <span v-if="headline.accent" class="oh-gradient-text">{{ headline.accent }}</span>
         </h1>
         <p class="text-body-1 text-textSecondary oh-about-hero__lead">{{ t('pages.about.hero.lead') }}</p>
-        <div class="d-flex flex-column flex-sm-row justify-center ga-3 mt-8">
+        <div class="d-flex flex-column flex-sm-row justify-center ga-3 mt-5">
           <OHButton
             color="primary"
             size="x-large"
@@ -283,7 +283,7 @@ const headline = computed(() => {
 </template>
 
 <style scoped>
-.oh-about-section { margin-top: var(--oh-space-2xl) !important; }
+.oh-about-section { margin-top: var(--oh-space-xl) !important; }
 
 /* ---------- Hero ---------- */
 .oh-about-hero { position: relative; isolation: isolate; text-align: center; padding-block: var(--oh-space-lg) 0; }
@@ -298,31 +298,31 @@ const headline = computed(() => {
 }
 .oh-about-hero__inner { max-width: 860px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
 .oh-about-hero__headline {
-  font-size: clamp(2.2rem, 1.5rem + 3.2vw, 4rem);
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
   font-weight: 800;
   color: rgb(var(--v-theme-textPrimary));
 }
-.oh-about-hero__lead { max-width: 62ch; margin-top: var(--oh-space-lg); font-size: 1.1rem !important; line-height: 1.7; }
+.oh-about-hero__lead { max-width: 62ch; margin-top: var(--oh-space-md); font-size: 1rem !important; line-height: 1.6; }
 .oh-about-hero__secondary { background: rgb(var(--v-theme-surface)); border-color: rgb(var(--v-theme-border)) !important; }
 
 /* ---------- Cards / grids ---------- */
-.oh-about-cards { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); margin-top: var(--oh-space-xl); }
+.oh-about-cards { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); margin-top: var(--oh-space-md); }
 @media (min-width: 800px) { .oh-about-cards { grid-template-columns: repeat(3, 1fr); } }
 
-.oh-about-grid { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); margin-top: var(--oh-space-xl); text-align: left; }
+.oh-about-grid { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); margin-top: var(--oh-space-md); text-align: left; }
 @media (min-width: 640px) { .oh-about-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) { .oh-about-grid { grid-template-columns: repeat(3, 1fr); } }
 .oh-about-grid__item {
-  padding: var(--oh-space-lg);
+  padding: var(--oh-space-md) var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   border: 1px solid rgb(var(--v-theme-border));
   background: rgb(var(--v-theme-surface));
 }
 
 /* ---------- Numbered steps ---------- */
-.oh-steps { list-style: none; padding: 0; margin: var(--oh-space-xl) 0 0; display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); text-align: left; }
+.oh-steps { list-style: none; padding: 0; margin: var(--oh-space-md) 0 0; display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); text-align: left; }
 @media (min-width: 640px) { .oh-steps { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1000px) { .oh-steps { grid-template-columns: repeat(4, 1fr); } }
 .oh-steps__item {
@@ -350,12 +350,12 @@ const headline = computed(() => {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--oh-space-xl) var(--oh-space-lg);
+  padding: var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   background: var(--oh-gradient-operational);
   box-shadow: var(--oh-shadow-lg);
 }
-@media (min-width: 960px) { .oh-qr-band { padding: var(--oh-space-2xl); } }
+@media (min-width: 960px) { .oh-qr-band { padding: var(--oh-space-xl); } }
 .oh-qr-band__glow {
   position: absolute;
   inset: -40% -10% auto auto;
@@ -365,7 +365,7 @@ const headline = computed(() => {
   background: radial-gradient(circle, rgba(244, 63, 94, 0.4), transparent 70%);
   z-index: -1;
 }
-.oh-qr-band__head { max-width: 60ch; margin-bottom: var(--oh-space-xl); }
+.oh-qr-band__head { max-width: 60ch; margin-bottom: var(--oh-space-md); }
 .oh-qr-band__eyebrow { color: #fff; background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.25); }
 .oh-qr-band__sub { color: rgba(255, 255, 255, 0.82); }
 .oh-qr-band__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); }
@@ -435,17 +435,17 @@ const headline = computed(() => {
   grid-template-columns: 1fr;
   gap: var(--oh-space-xl);
   align-items: center;
-  padding: var(--oh-space-xl) var(--oh-space-lg);
+  padding: var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   background: var(--oh-gradient-brand-soft);
   border: 1px solid rgb(var(--v-theme-border));
 }
 @media (min-width: 960px) {
-  .oh-about-verified { grid-template-columns: 0.35fr 0.65fr; padding: var(--oh-space-2xl); }
+  .oh-about-verified { grid-template-columns: 0.25fr 0.75fr; padding: var(--oh-space-xl); }
 }
 .oh-about-verified__badge {
-  width: 160px;
-  height: 160px;
+  width: 110px;
+  height: 110px;
   margin-inline: auto;
   border-radius: 36%;
   display: grid;
@@ -467,7 +467,7 @@ const headline = computed(() => {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  padding: var(--oh-space-xl) var(--oh-space-lg);
+  padding: var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   background: var(--oh-gradient-operational);
   display: flex;
@@ -477,7 +477,7 @@ const headline = computed(() => {
   box-shadow: var(--oh-shadow-lg);
 }
 @media (min-width: 900px) {
-  .oh-cta-panel { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--oh-space-2xl); }
+  .oh-cta-panel { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--oh-space-xl); }
 }
 .oh-cta-panel__glow {
   position: absolute;

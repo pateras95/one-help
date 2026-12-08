@@ -155,8 +155,7 @@ function fullName(participant) {
     <template v-else>
       <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-1">
         <div>
-          <span class="oh-eyebrow mb-2 d-block">OneHelp</span>
-          <h1 class="oh-page-title font-weight-bold text-textPrimary mb-0">{{ t('organizer.participants.title') }}</h1>
+              <h1 class="oh-page-title font-weight-bold text-textPrimary mb-0">{{ t('organizer.participants.title') }}</h1>
         </div>
         <OHButton
           v-if="isPublished"

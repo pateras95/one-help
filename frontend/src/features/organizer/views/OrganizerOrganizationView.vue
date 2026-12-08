@@ -103,7 +103,7 @@ const saveLabel = computed(() => t('organizer.organization.saveButton'))
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('organizer.organization.pageTitle')" :subtitle="t('organizer.organization.subtitle')" />
+    <OHPageHeader :title="t('organizer.organization.pageTitle')" :subtitle="t('organizer.organization.subtitle')" />
 
     <LoadingState v-if="applicationStore.loading" :label="t('organizer.organization.loading')" />
 

@@ -8,6 +8,8 @@ import OHButton from '@/components/common/OHButton.vue'
 import SignalStatusBadge from '@/components/common/SignalStatusBadge.vue'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import { useParticipationStore } from '@/features/participation/stores/participation.store'
+import { useNotificationsStore } from '@/stores/notifications.store'
+import { participationErrorKey } from '@/features/participation/utils/participationErrors'
 import { ROLES } from '@/constants/roles'
 
 const props = defineProps({
@@ -20,6 +22,8 @@ const props = defineProps({
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
 const participationStore = useParticipationStore()
+const notificationsStore = useNotificationsStore()
+const emit = defineEmits(['joined'])
 
 const category = computed(() => getActionCategory(props.action.categoryId))
 
@@ -56,6 +60,27 @@ const isEmphasized = computed(
   () => props.action.urgency === 'urgent' || props.action.categoryId === 'emergency'
 )
 
+// One-click join straight from the list for volunteers — the same
+// confirmed-participation call the details page uses, minus the extra
+// dialog. It is reversible from the details page / My Actions.
+const canQuickJoin = computed(
+  () =>
+    authStore.hasRole(ROLES.VOLUNTEER) &&
+    !isJoined.value &&
+    !['full', 'closed', 'completed'].includes(displayAction.value.status) &&
+    displayAction.value.registeredCount < displayAction.value.capacity
+)
+async function quickJoin() {
+  if (participationStore.loading) return
+  try {
+    await participationStore.join(props.action.id)
+    notificationsStore.notify(t('participation.notifications.joinSuccess'), { type: 'success' })
+    emit('joined')
+  } catch (err) {
+    notificationsStore.notify(t(participationErrorKey(err.message)), { type: 'error' })
+  }
+}
+
 const capacityRatio = computed(() => {
   if (!displayAction.value.capacity) return 0
   return Math.min(100, Math.round((displayAction.value.registeredCount / displayAction.value.capacity) * 100))
@@ -69,8 +94,8 @@ const capacityRatio = computed(() => {
   >
     <span class="oh-action-card__rail" :class="`bg-${category?.accent ?? 'primary'}`" aria-hidden="true" />
 
-    <div class="oh-action-card__body pa-5 d-flex flex-column flex-grow-1">
-      <div class="oh-action-card__header d-flex align-center justify-space-between mb-3 ga-2">
+    <div class="oh-action-card__body pa-4 d-flex flex-column flex-grow-1">
+      <div class="oh-action-card__header d-flex align-center justify-space-between mb-2 ga-2">
         <div class="oh-action-card__category d-flex align-center ga-2">
           <div v-if="category" class="oh-icon-well oh-icon-well--sm" :class="`bg-${category.accent}`">
             <VIcon :icon="category.icon" size="16" color="white" aria-hidden="true" />
@@ -89,19 +114,17 @@ const capacityRatio = computed(() => {
         />
       </div>
 
-      <div class="oh-action-card__joined mb-2">
-        <div v-if="isJoined" class="d-flex align-center ga-1">
-          <VIcon icon="mdi-check-circle" size="16" color="success" aria-hidden="true" />
-          <span class="text-caption text-success font-weight-bold">{{ t('participation.card.alreadyJoined') }}</span>
-        </div>
+      <div v-if="isJoined" class="oh-action-card__joined d-flex align-center ga-1 mb-1">
+        <VIcon icon="mdi-check-circle" size="16" color="success" aria-hidden="true" />
+        <span class="text-caption text-success font-weight-bold">{{ t('participation.card.alreadyJoined') }}</span>
       </div>
 
       <h3 class="oh-action-card__title font-weight-bold mb-1">{{ action.title }}</h3>
-      <p class="text-body-2 text-textSecondary oh-action-card__description mb-3">
+      <p class="text-body-2 text-textSecondary oh-action-card__description mb-2">
         {{ action.description }}
       </p>
 
-      <div class="oh-action-card__meta mb-3">
+      <div class="oh-action-card__meta mb-2">
         <div class="oh-action-card__meta-cell">
           <VIcon icon="mdi-calendar-blank-outline" size="16" aria-hidden="true" />
           <span>{{ formattedDate }} · {{ action.startTime }}</span>
@@ -116,7 +139,7 @@ const capacityRatio = computed(() => {
         </div>
       </div>
 
-      <div class="oh-action-card__capacity mb-4">
+      <div class="oh-action-card__capacity mb-3">
         <div class="d-flex align-center justify-space-between ga-2 mb-1">
           <span class="text-caption text-textSecondary oh-action-card__capacity-label">
             {{ t('actions.card.participants', { registered: displayAction.registeredCount, capacity: displayAction.capacity }) }}
@@ -137,17 +160,37 @@ const capacityRatio = computed(() => {
         </div>
       </div>
 
-      <OHButton
-        class="mt-auto"
-        color="primary"
-        variant="tonal"
-        size="large"
-        block
-        :to="actionDetailsPath(action.id)"
-        :aria-label="t('actions.card.viewDetailsAriaLabel', { title: action.title })"
-      >
-        {{ t('actions.card.viewDetails') }}
-      </OHButton>
+      <div class="oh-action-card__actions mt-auto">
+        <OHButton
+          v-if="canQuickJoin"
+          color="primary"
+          class="flex-grow-1"
+          :loading="participationStore.loading"
+          prepend-icon="mdi-hand-heart-outline"
+          @click="quickJoin"
+        >
+          {{ t('participation.cta.joinShort') }}
+        </OHButton>
+        <VBtn
+          v-if="canQuickJoin"
+          color="primary"
+          variant="tonal"
+          icon="mdi-arrow-right"
+          :to="actionDetailsPath(action.id)"
+          :aria-label="t('actions.card.viewDetailsAriaLabel', { title: action.title })"
+        />
+        <OHButton
+          v-else
+          color="primary"
+          variant="tonal"
+          class="flex-grow-1"
+          append-icon="mdi-arrow-right"
+          :to="actionDetailsPath(action.id)"
+          :aria-label="t('actions.card.viewDetailsAriaLabel', { title: action.title })"
+        >
+          {{ t('actions.card.viewDetails') }}
+        </OHButton>
+      </div>
     </div>
   </OHCard>
 </template>
@@ -206,13 +249,20 @@ const capacityRatio = computed(() => {
   white-space: nowrap;
 }
 
-.oh-action-card__joined {
-  min-height: 20px;
+.oh-action-card__actions { display: flex; gap: 8px; }
+.oh-action-card__actions > .v-btn { min-width: 0; height: 40px; }
+.oh-action-card__actions > .v-btn:not(.v-btn--icon) { flex: 1 1 0; padding-inline: 12px; }
+.oh-action-card__actions > .v-btn:not(.v-btn--icon) :deep(.v-btn__content) {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
+
+
 .oh-action-card__title {
-  min-height: 3rem;
-  font-size: 1.0625rem;
+  font-size: 1rem;
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -221,7 +271,6 @@ const capacityRatio = computed(() => {
 }
 
 .oh-action-card__description {
-  min-height: 2.5rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;

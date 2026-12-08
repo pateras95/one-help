@@ -145,7 +145,7 @@ const resubmitLabel = computed(() => t('becomeOrganizer.form.submitResubmit'))
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('becomeOrganizer.pageTitle')" :subtitle="t('becomeOrganizer.subtitle')" />
+    <OHPageHeader :title="t('becomeOrganizer.pageTitle')" :subtitle="t('becomeOrganizer.subtitle')" />
 
     <LoadingState v-if="applicationStore.loading" :label="t('becomeOrganizer.loading')" />
 

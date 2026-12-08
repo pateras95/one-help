@@ -5,6 +5,7 @@ export default {
     signInMessage: 'You need to sign in to join this action.',
     signInAction: 'Sign in',
     join: 'Join action',
+    joinShort: 'Join',
     joining: 'Joining...',
     confirmedTitle: 'Participation confirmed',
     confirmedMessage: 'You have joined this action.',

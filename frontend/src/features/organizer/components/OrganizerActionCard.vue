@@ -188,11 +188,11 @@ function transitionKind(status) {
    also offers check-in). Reserving room for the worst case keeps the
    gap above this row consistent across every card in the grid. */
 .oh-action-card__footer {
-  min-height: 64px;
+  min-height: 0;
 }
 
 .oh-action-card__title {
-  min-height: 3.5rem;
+  min-height: 0;
   font-size: 1.0625rem;
   line-height: 1.3;
   display: -webkit-box;

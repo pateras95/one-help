@@ -22,13 +22,13 @@
   --oh-space-sm: 8px;
   --oh-space-md: 16px;
   --oh-space-lg: 24px;
-  --oh-space-xl: 40px;
-  --oh-space-2xl: 64px;
-  --oh-space-3xl: 96px;
+  --oh-space-xl: 32px;
+  --oh-space-2xl: 48px;
+  --oh-space-3xl: 64px;
 
-  --oh-text-display: clamp(2.5rem, 1.6rem + 3.8vw, 5rem);
-  --oh-text-headline: clamp(1.75rem, 1.3rem + 1.8vw, 2.875rem);
-  --oh-text-page-title: clamp(1.6rem, 1.3rem + 1.3vw, 2.5rem);
+  --oh-text-display: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  --oh-text-headline: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --oh-text-page-title: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
   --oh-text-section-title: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
 
   --oh-container-max-width: 1240px;
@@ -341,7 +341,13 @@ body {
  * `text-h6` / `text-body-2` / … classes used across the app no longer
  * carry a size. They are defined here once, with the familiar scale, and
  * headings are reset to inherit like Vuetify 3 did. */
-h1, h2, h3, h4, h5, h6 { font-size: inherit; margin: 0; }
+/* Reset in Vuetify's own core layer, so its `mb-*` / `font-weight-*`
+ * utilities (a later layer) still override it. Vuetify 4 no longer zeroes
+ * the default paragraph/heading margins. */
+@layer vuetify-core {
+  p, blockquote, figure, dl, dd, pre, h1, h2, h3, h4, h5, h6 { margin: 0; }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; }
+}
 
 .text-h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
 .text-h2 { font-size: 2.75rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }

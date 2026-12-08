@@ -111,7 +111,7 @@ function activityTimestamp(entry) {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('admin.dashboard.pageTitle')" :subtitle="t('admin.dashboard.subtitle')" />
+    <OHPageHeader :title="t('admin.dashboard.pageTitle')" :subtitle="t('admin.dashboard.subtitle')" />
     <AdminNavTabs />
 
     <LoadingState v-if="loading" :label="t('admin.common.loading')" />

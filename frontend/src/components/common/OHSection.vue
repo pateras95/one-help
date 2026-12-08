@@ -111,7 +111,7 @@ onBeforeUnmount(() => observer?.disconnect())
       <h2 v-if="title" class="oh-section-title font-weight-bold mb-1">{{ title }}</h2>
       <p
         v-if="subtitle"
-        class="text-body-1 mb-4"
+        class="text-body-2 mb-3"
         :class="variant === 'emphasis' ? 'oh-section__subtitle' : 'text-textSecondary'"
       >
         {{ subtitle }}
@@ -123,17 +123,11 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <style scoped>
 .oh-section {
-  padding-block: var(--oh-space-lg);
+  padding-block: var(--oh-space-sm);
 }
 
 .oh-section + .oh-section {
-  margin-top: var(--oh-space-xl);
-}
-
-@media (min-width: 960px) {
-  .oh-section + .oh-section {
-    margin-top: var(--oh-space-2xl);
-  }
+  margin-top: var(--oh-space-lg);
 }
 
 /*

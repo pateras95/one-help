@@ -201,7 +201,7 @@ watch(showSidePanel, async () => {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('map.page.title')" :subtitle="t('map.page.subtitle')" />
+    <OHPageHeader :title="t('map.page.title')" :subtitle="t('map.page.subtitle')" />
 
     <OHCard class="oh-discovery pa-4 pa-md-5 mb-6">
     <VTextField
