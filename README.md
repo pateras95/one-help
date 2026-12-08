@@ -30,8 +30,8 @@ Volunteer coordination today is usually fragmented and manual:
 
 | Role | Can do |
 |---|---|
-| **Volunteer** | Discover actions, register (join/cancel), track "My Actions," check in via QR at an action. |
-| **Organizer** | Apply to become an organizer, manage an organization's actions (create/edit/publish), see real participants, scan QR codes or manually check volunteers in/out. |
+| **Volunteer** | Discover actions, register (join/cancel), track "My Actions," check in at an action by scanning the organizer's QR code. |
+| **Organizer** | Apply to become an organizer, manage an organization's actions (create/edit/publish), see real participants, display the action's QR code for volunteers to scan, or manually check volunteers in/out. |
 | **Administrator** | Review and approve/reject organizer applications, moderate actions before they go public, manage user accounts. |
 
 There is **no Moderator role** — an earlier planning document mentioned one, but it
@@ -78,7 +78,7 @@ erDiagram
 
 ```text
 one-help/
-├── frontend/    Vue 3 + Vuetify 3 web application
+├── frontend/    Vue 3 + Vuetify 4 web application
 ├── backend/     Spring Boot 3 + MySQL + Flyway REST API
 └── docs/        Architecture decisions, per-domain API contracts, and a dated
                  report for every completed phase of work
@@ -110,7 +110,7 @@ for each domain's exact API contract.
 
 | Layer | Technology |
 |---|---|
-| Frontend | Vue 3, Vuetify 3, Pinia, Vue Router, Vue I18n, Axios, Vite — plain JavaScript, **no TypeScript** |
+| Frontend | Vue 3, Vuetify 4, Pinia, Vue Router, Vue I18n, Axios, Vite — plain JavaScript, **no TypeScript** |
 | Backend | Java 21, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security, Bean Validation, JWT (jjwt), MapStruct, Lombok |
 | Database | MySQL 8, schema managed exclusively by Flyway |
 | Local infrastructure | Maven Wrapper (no separate Maven install needed); Docker is optional and only ever used to run MySQL locally, never the application itself |

@@ -19,5 +19,8 @@ export default {
   logout: 'Log out',
   accountMenuAriaLabel: 'Account menu',
   desktopLandmark: 'Main navigation',
-  mobileLandmark: 'Main mobile navigation'
+  mobileLandmark: 'Main mobile navigation',
+  themeToggle: 'Toggle theme',
+  themeLight: 'Light theme',
+  themeDark: 'Dark theme'
 }

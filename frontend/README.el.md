@@ -34,7 +34,7 @@ JavaScript — καμία TypeScript πουθενά σε αυτό το project.
 |---|---|
 | [Vue 3](https://vuejs.org/) | Framework components — `<script setup>` composition API παντού, όχι Options API |
 | [Vite](https://vitejs.dev/) | Dev server και build tool (θύρα `5173`, καρφωμένη στο `vite.config.js`) |
-| [Vuetify 3](https://vuetifyjs.com/) | Βιβλιοθήκη Material components — auto-imported (`vite-plugin-vuetify`), οπότε τα αρχεία `.vue` χρησιμοποιούν `<VBtn>`, `<VDialog>` κ.λπ. χωρίς ρητό import |
+| [Vuetify 4](https://vuetifyjs.com/) | Βιβλιοθήκη Material components — auto-imported (`vite-plugin-vuetify`), οπότε τα αρχεία `.vue` χρησιμοποιούν `<VBtn>`, `<VDialog>` κ.λπ. χωρίς ρητό import |
 | [Pinia](https://pinia.vuejs.org/) | Διαχείριση state — ένα store ανά feature domain, συν μερικά stores γενικά για την εφαρμογή |
 | [Vue Router](https://router.vuejs.org/) | Δρομολόγηση, με ένα καθολικό navigation guard για ελέγχους authentication/ρόλου |
 | [Vue I18n](https://vue-i18n.intlify.org/) | Localization Ελληνικά/Αγγλικά |
@@ -59,7 +59,7 @@ npm run dev      # http://localhost:5173
 ```bash
 npm run build     # production build στο dist/
 npm run preview   # τοπική εξυπηρέτηση του production build
-npm run lint      # eslint . --ext .js,.vue
+npm run lint      # eslint .
 ```
 
 Θα χρειαστείτε το `frontend/.env.local` (αντιγραμμένο από το `.env.example`) να

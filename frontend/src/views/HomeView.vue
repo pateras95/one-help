@@ -1,9 +1,9 @@
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import OHSection from '@/components/common/OHSection.vue'
 import OHButton from '@/components/common/OHButton.vue'
-import SignalIllustration from '@/components/common/SignalIllustration.vue'
 import { ROUTES } from '@/constants/routes'
 import { ACTION_CATEGORIES } from '@/constants/actionCategories'
 
@@ -17,12 +17,13 @@ const steps = [
   { key: 'step3', icon: 'mdi-hand-heart-outline' }
 ]
 
-// Presentational-only composition variety per category tile — same
-// underlying category data/order/links as before, just five distinct
-// visual treatments instead of one repeated card template. 'health' and
-// 'environment' share Emergency's rich solid-color recipe (own hue,
-// own composition) so every tile reads as the same quality family.
-const TILE_LAYOUTS = ['featured', 'health', 'environment', 'corner', 'tinted']
+// The last two words of the headline get the gradient fill — a single
+// emphasized phrase, whatever the locale's wording is.
+const headline = computed(() => {
+  const words = t('home.hero.headline').split(' ')
+  if (words.length < 4) return { lead: t('home.hero.headline'), accent: '' }
+  return { lead: words.slice(0, -2).join(' '), accent: words.slice(-2).join(' ') }
+})
 
 function categoryTarget(categoryId) {
   return { path: ROUTES.ACTIONS, query: { category: categoryId } }
@@ -31,22 +32,30 @@ function categoryTarget(categoryId) {
 
 <template>
   <DefaultLayout>
-    <section class="oh-hero oh-surface-wash">
+    <section class="oh-hero">
+      <span class="oh-hero__aurora" aria-hidden="true" />
+      <span class="oh-hero__dots oh-grid-bg" aria-hidden="true" />
+
       <div class="oh-hero__grid">
         <div class="oh-hero__copy oh-reveal">
-          <span class="oh-eyebrow mb-4">{{ t('home.hero.eyebrow') }}</span>
-          <h1 class="oh-display font-weight-bold text-textPrimary">
-            {{ t('home.hero.headline') }}
+          <span class="oh-eyebrow mb-5">
+            <VIcon icon="mdi-star-four-points" size="12" aria-hidden="true" />
+            {{ t('home.hero.eyebrow') }}
+          </span>
+          <h1 class="oh-display text-textPrimary">
+            {{ headline.lead }}
+            <span v-if="headline.accent" class="oh-gradient-text">{{ headline.accent }}</span>
           </h1>
 
-          <p class="text-body-1 text-textSecondary mt-5 oh-measure">
+          <p class="text-body-1 text-textSecondary mt-6 oh-measure oh-hero__lead">
             {{ t('home.hero.lead') }}
           </p>
 
-          <div class="d-flex flex-column flex-sm-row ga-3 mt-7">
+          <div class="d-flex flex-column flex-sm-row ga-3 mt-8">
             <OHButton
               color="primary"
-              size="large"
+              size="x-large"
+              append-icon="mdi-arrow-right"
               :to="ROUTES.ACTIONS"
               :aria-label="t('home.hero.primaryCtaAriaLabel')"
             >
@@ -54,7 +63,8 @@ function categoryTarget(categoryId) {
             </OHButton>
             <OHButton
               variant="outlined"
-              size="large"
+              size="x-large"
+              class="oh-hero__secondary"
               :to="ROUTES.ABOUT"
               :aria-label="t('home.hero.secondaryCtaAriaLabel')"
             >
@@ -64,160 +74,127 @@ function categoryTarget(categoryId) {
 
           <ul class="oh-hero__trust mt-9" role="list">
             <li v-for="key in trustKeys" :key="key">
-              <VIcon icon="mdi-check-decagram" size="16" color="secondary" aria-hidden="true" />
+              <VIcon icon="mdi-check-circle" size="18" color="success" aria-hidden="true" />
               <span>{{ t(`home.hero.${key}`) }}</span>
             </li>
           </ul>
         </div>
 
-        <div class="oh-hero__visual oh-reveal oh-reveal--delay-2">
-          <SignalIllustration />
-          <div class="oh-hero__floating-card" aria-hidden="true">
-            <VIcon icon="mdi-check-circle" size="18" color="success" />
-            <span>{{ t(ACTION_CATEGORIES[2].labelKey) }}</span>
+        <!-- Decorative product preview: purely visual, hidden from AT. -->
+        <div class="oh-hero__visual oh-reveal oh-reveal--delay-2" aria-hidden="true">
+          <div class="oh-preview oh-preview--main oh-glass">
+            <div class="oh-preview__row">
+              <div class="oh-icon-well bg-categoryEnvironment">
+                <VIcon icon="mdi-leaf" size="26" color="white" />
+              </div>
+              <div class="oh-preview__lines">
+                <span class="oh-preview__line oh-preview__line--title" />
+                <span class="oh-preview__line" />
+              </div>
+            </div>
+            <div class="oh-preview__chips">
+              <span
+                v-for="category in ACTION_CATEGORIES.slice(1, 4)"
+                :key="category.id"
+                class="oh-preview__chip"
+                :style="{ '--chip': `var(--v-theme-${category.accent})` }"
+              >
+                <VIcon :icon="category.icon" size="14" />
+                {{ t(category.labelKey) }}
+              </span>
+            </div>
+            <div class="oh-preview__progress"><span /></div>
+          </div>
+
+          <div class="oh-preview oh-preview--qr oh-glass">
+            <VIcon icon="mdi-qrcode-scan" size="44" color="primary" />
+            <span class="oh-preview__ok">
+              <VIcon icon="mdi-check" size="16" color="white" />
+            </span>
+          </div>
+
+          <div class="oh-preview oh-preview--people oh-glass">
+            <span class="oh-avatar oh-avatar--1" />
+            <span class="oh-avatar oh-avatar--2" />
+            <span class="oh-avatar oh-avatar--3" />
+            <VIcon icon="mdi-hand-heart" size="22" color="secondary" class="ml-2" />
           </div>
         </div>
       </div>
     </section>
 
-    <div class="oh-section-divider" aria-hidden="true">
-      <span class="oh-section-divider__dot" />
-    </div>
-
     <OHSection
-      variant="tinted"
       center
       eyebrow="OneHelp"
       :title="t('home.categories.title')"
       :subtitle="t('home.categories.subtitle')"
+      class="oh-home-section"
     >
       <div class="oh-categories" role="list">
         <RouterLink
           v-for="(category, index) in ACTION_CATEGORIES"
           :key="category.id"
           :to="categoryTarget(category.id)"
-          class="oh-category-tile"
-          :class="`oh-category-tile--${TILE_LAYOUTS[index] ?? 'tinted'}`"
+          class="oh-category-tile oh-card-interactive"
+          :class="{ 'oh-category-tile--wide': index === 0 }"
+          :style="{ '--accent': `var(--v-theme-${category.accent})` }"
           role="listitem"
           :aria-label="t('home.categories.viewActionsAriaLabel', { category: t(category.labelKey) })"
         >
-          <!-- Featured: a full solid color field, the visual anchor of the grid. -->
-          <template v-if="TILE_LAYOUTS[index] === 'featured'">
-            <VIcon :icon="category.icon" size="130" class="oh-category-tile__watermark" aria-hidden="true" />
-            <div class="oh-icon-well oh-icon-well--xl bg-white">
-              <VIcon :icon="category.icon" size="40" :color="category.accent" aria-hidden="true" />
-            </div>
-            <p class="oh-category-tile__label font-weight-bold mt-4 mb-1">{{ t(category.labelKey) }}</p>
-            <p class="text-body-2 oh-category-tile__description mb-0">{{ t(category.descriptionKey) }}</p>
-          </template>
-
-          <!-- Health: Emergency's rich solid-field recipe in its own hue,
-               same top-anchored flow as Social/Animals below (icon well,
-               then label, then description) so it belongs to the same
-               family, with the ghost watermark in the opposite corner for
-               its own identity. -->
-          <template v-else-if="TILE_LAYOUTS[index] === 'health'">
-            <VIcon :icon="category.icon" size="88" class="oh-category-tile__watermark oh-category-tile__watermark--health" aria-hidden="true" />
-            <div class="oh-icon-well oh-icon-well--lg bg-white">
-              <VIcon :icon="category.icon" size="30" :color="category.accent" aria-hidden="true" />
-            </div>
-            <p class="oh-category-tile__label font-weight-bold mt-4 mb-1">{{ t(category.labelKey) }}</p>
-            <p class="text-body-2 oh-category-tile__description mb-0">{{ t(category.descriptionKey) }}</p>
-          </template>
-
-          <!-- Environment: the same solid-field richness and the same
-               top-anchored flow as every other tile, just horizontally
-               centered with a dashed halo behind the icon for an organic
-               feel distinct from Health's composition. -->
-          <template v-else-if="TILE_LAYOUTS[index] === 'environment'">
-            <div class="oh-category-tile__halo">
-              <div class="oh-icon-well oh-icon-well--lg bg-white">
-                <VIcon :icon="category.icon" size="30" :color="category.accent" aria-hidden="true" />
-              </div>
-            </div>
-            <p class="oh-category-tile__label font-weight-bold mt-3 mb-1">{{ t(category.labelKey) }}</p>
-            <p class="text-body-2 oh-category-tile__description mb-0">{{ t(category.descriptionKey) }}</p>
-          </template>
-
-          <!-- Corner: a large ghost icon watermark behind standard content. -->
-          <template v-else-if="TILE_LAYOUTS[index] === 'corner'">
-            <VIcon :icon="category.icon" size="96" class="oh-category-tile__watermark oh-category-tile__watermark--corner" aria-hidden="true" />
-            <div class="oh-icon-well" :class="`bg-${category.accent}`">
-              <VIcon :icon="category.icon" size="24" color="white" aria-hidden="true" />
-            </div>
-            <p class="oh-category-tile__label font-weight-bold mt-4 mb-1">{{ t(category.labelKey) }}</p>
-            <p class="text-body-2 text-textSecondary oh-category-tile__description mb-0">{{ t(category.descriptionKey) }}</p>
-          </template>
-
-          <!-- Tinted: a soft full-tile wash in the category's own hue. -->
-          <template v-else>
-            <div class="oh-category-tile__tint" :style="{ background: `rgba(var(--v-theme-${category.accent}), 0.12)` }" aria-hidden="true" />
-            <div class="oh-icon-well bg-white oh-category-tile__tinted-well">
-              <VIcon :icon="category.icon" size="24" :color="category.accent" aria-hidden="true" />
-            </div>
-            <p class="oh-category-tile__label font-weight-bold mt-4 mb-1">{{ t(category.labelKey) }}</p>
-            <p class="text-body-2 text-textSecondary oh-category-tile__description mb-0">{{ t(category.descriptionKey) }}</p>
-          </template>
+          <VIcon :icon="category.icon" size="150" class="oh-category-tile__watermark" aria-hidden="true" />
+          <div class="oh-icon-well oh-category-tile__well">
+            <VIcon :icon="category.icon" size="26" color="white" aria-hidden="true" />
+          </div>
+          <div class="oh-category-tile__body">
+            <p class="oh-category-tile__label">{{ t(category.labelKey) }}</p>
+            <p class="oh-category-tile__description">{{ t(category.descriptionKey) }}</p>
+          </div>
+          <VIcon icon="mdi-arrow-top-right" size="22" class="oh-category-tile__arrow" aria-hidden="true" />
         </RouterLink>
       </div>
     </OHSection>
 
     <OHSection
-      full-bleed
-      background="surface"
       center
       eyebrow="OneHelp"
       :title="t('home.howItWorks.title')"
       :subtitle="t('home.howItWorks.subtitle')"
+      class="oh-home-section"
     >
       <ol class="oh-journey">
-        <li
-          v-for="(step, index) in steps"
-          :key="step.key"
-          class="oh-journey__step"
-          :class="{ 'oh-journey__step--reverse': index % 2 === 1 }"
-        >
-          <div class="oh-journey__marker">
-            <div class="oh-icon-well oh-icon-well--lg bg-primary">
-              <VIcon :icon="step.icon" size="26" color="white" aria-hidden="true" />
-            </div>
-            <span class="oh-journey__number" aria-hidden="true">{{ index + 1 }}</span>
+        <li v-for="(step, index) in steps" :key="step.key" class="oh-journey__step">
+          <span class="oh-journey__number" aria-hidden="true">0{{ index + 1 }}</span>
+          <div class="oh-icon-well oh-icon-well--lg oh-journey__icon">
+            <VIcon :icon="step.icon" size="28" color="white" aria-hidden="true" />
           </div>
-          <div class="oh-journey__text">
-            <h3 class="text-h6 font-weight-bold">
-              {{ t(`home.howItWorks.steps.${step.key}.title`) }}
-            </h3>
-            <p class="text-body-1 text-textSecondary mt-2 oh-measure">
-              {{ t(`home.howItWorks.steps.${step.key}.description`) }}
-            </p>
-          </div>
+          <h3 class="text-h6 font-weight-bold mt-5">
+            {{ t(`home.howItWorks.steps.${step.key}.title`) }}
+          </h3>
+          <p class="text-body-2 text-textSecondary mt-2">
+            {{ t(`home.howItWorks.steps.${step.key}.description`) }}
+          </p>
         </li>
       </ol>
     </OHSection>
 
-    <section class="oh-container">
-      <div class="oh-cta-panel">
-        <span class="oh-cta-panel__glow" aria-hidden="true" />
-        <div class="oh-cta-panel__mark" aria-hidden="true">
-          <div class="oh-icon-well oh-icon-well--xl bg-white">
-            <VIcon icon="mdi-hand-heart-outline" size="40" color="primary" aria-hidden="true" />
-          </div>
-        </div>
-        <div class="oh-cta-panel__text">
-          <h2 class="oh-headline font-weight-bold text-white mb-2">{{ t('home.cta.title') }}</h2>
-          <p class="text-body-1 oh-cta-panel__message mb-0">{{ t('home.cta.message') }}</p>
-        </div>
-        <OHButton
-          color="white"
-          variant="flat"
-          size="large"
-          class="oh-cta-panel__button"
-          :to="ROUTES.ACTIONS"
-          :aria-label="t('home.hero.primaryCtaAriaLabel')"
-        >
-          {{ t('home.cta.button') }}
-        </OHButton>
+    <section class="oh-cta-panel">
+      <span class="oh-cta-panel__glow" aria-hidden="true" />
+      <span class="oh-cta-panel__dots oh-grid-bg" aria-hidden="true" />
+      <div class="oh-cta-panel__text">
+        <h2 class="oh-headline text-white mb-3">{{ t('home.cta.title') }}</h2>
+        <p class="text-body-1 oh-cta-panel__message mb-0">{{ t('home.cta.message') }}</p>
       </div>
+      <OHButton
+        color="white"
+        variant="flat"
+        size="x-large"
+        class="oh-cta-panel__button"
+        append-icon="mdi-arrow-right"
+        :to="ROUTES.ACTIONS"
+        :aria-label="t('home.hero.primaryCtaAriaLabel')"
+      >
+        {{ t('home.cta.button') }}
+      </OHButton>
     </section>
   </DefaultLayout>
 </template>
@@ -226,13 +203,30 @@ function categoryTarget(categoryId) {
 /* ---------- Hero ---------- */
 
 .oh-hero {
-  padding-block: var(--oh-space-xl) var(--oh-space-2xl);
+  position: relative;
+  isolation: isolate;
+  padding-block: 0 var(--oh-space-2xl);
 }
 
 @media (min-width: 960px) {
-  .oh-hero {
-    padding-block: var(--oh-space-3xl) var(--oh-space-2xl);
-  }
+  .oh-hero { padding-block: 0 var(--oh-space-3xl); }
+}
+
+.oh-hero__aurora {
+  position: absolute;
+  inset: -120px -20vw auto -20vw;
+  height: 760px;
+  background: var(--oh-gradient-wash);
+  filter: blur(20px);
+  z-index: -2;
+  pointer-events: none;
+}
+
+.oh-hero__dots {
+  position: absolute;
+  inset: -60px -10vw 0 -10vw;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .oh-hero__grid {
@@ -244,359 +238,300 @@ function categoryTarget(categoryId) {
 
 @media (min-width: 960px) {
   .oh-hero__grid {
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: var(--oh-space-3xl);
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: var(--oh-space-xl);
   }
 }
 
-/* A little of the copy column's own breathing room, independent of the
-   page container's gutter, so it doesn't read as flush against the
-   edge on wide desktop viewports. */
-@media (min-width: 960px) {
-  .oh-hero__copy {
-    padding-inline-start: var(--oh-space-lg);
-    padding-block: var(--oh-space-sm);
-  }
-}
+.oh-hero__lead { font-size: 1.125rem !important; line-height: 1.65; }
 
-/* A quiet, on-brand seam between the hero and the next section — a
-   thin gradient rule with a single coral spark at its center, echoing
-   the logo's handoff motif, rather than a heavy border. */
-.oh-section-divider {
-  position: relative;
-  height: 1px;
-  margin-block: var(--oh-space-lg) 0;
-  background: linear-gradient(90deg, transparent, rgba(var(--v-theme-primary), 0.14) 50%, transparent);
-}
-
-.oh-section-divider__dot {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-secondary));
-  transform: translate(-50%, -50%);
+.oh-hero__secondary {
+  background: rgb(var(--v-theme-surface));
+  border-color: rgb(var(--v-theme-border)) !important;
 }
 
 .oh-hero__trust {
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-sm);
   list-style: none;
   padding: 0;
-  margin: 0;
-}
-
-.oh-hero__trust li {
+  margin-bottom: 0;
   display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+.oh-hero__trust li {
+  display: inline-flex;
   align-items: center;
-  gap: var(--oh-space-sm);
-  font-size: 0.875rem;
-  font-weight: 600;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 500;
   color: rgb(var(--v-theme-textSecondary));
 }
 
+/* ---------- Hero preview ---------- */
+
 .oh-hero__visual {
   position: relative;
+  min-height: 380px;
 }
 
-.oh-hero__floating-card {
+.oh-preview {
   position: absolute;
-  bottom: 6%;
-  left: -4%;
+  border-radius: var(--oh-radius-xl);
+  box-shadow: var(--oh-shadow-lg);
+  animation: oh-float 7s ease-in-out infinite;
+}
+
+.oh-preview--main {
+  inset: 24px 0 auto 6%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.oh-preview__row { display: flex; align-items: center; gap: 14px; }
+.oh-preview__lines { flex: 1; display: grid; gap: 8px; }
+.oh-preview__line {
+  height: 9px;
+  width: 70%;
+  border-radius: 99px;
+  background: rgba(var(--v-theme-textPrimary), 0.1);
+}
+.oh-preview__line--title { height: 12px; width: 90%; background: rgba(var(--v-theme-textPrimary), 0.22); }
+
+.oh-preview__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.oh-preview__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgb(var(--chip));
+  background: rgba(var(--chip), 0.14);
+}
+
+.oh-preview__progress {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(var(--v-theme-textPrimary), 0.08);
+  overflow: hidden;
+}
+.oh-preview__progress span {
+  display: block;
+  height: 100%;
+  width: 68%;
+  border-radius: inherit;
+  background: var(--oh-gradient-brand);
+}
+
+.oh-preview--qr {
+  right: -2%;
+  bottom: 64px;
+  width: 104px;
+  height: 104px;
   display: flex;
   align-items: center;
-  gap: var(--oh-space-sm);
-  padding: 10px 16px;
-  border-radius: var(--oh-radius-md);
-  background: rgb(var(--v-theme-surface));
-  box-shadow: var(--oh-shadow-lg);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  z-index: 4;
+  justify-content: center;
+  animation-delay: -2.5s;
+}
+.oh-preview__ok {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--v-theme-success));
+  box-shadow: 0 6px 14px -4px rgba(var(--v-theme-success), 0.7);
 }
 
-@media (max-width: 599px) {
-  .oh-hero__floating-card {
-    left: 4%;
-  }
+.oh-preview--people {
+  left: 0;
+  bottom: 20px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  animation-delay: -4.5s;
+}
+.oh-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgb(var(--v-theme-surface));
+  margin-left: -10px;
+}
+.oh-avatar:first-child { margin-left: 0; }
+.oh-avatar--1 { background: linear-gradient(135deg, #818cf8, #4f46e5); }
+.oh-avatar--2 { background: linear-gradient(135deg, #fda4af, #f43f5e); }
+.oh-avatar--3 { background: linear-gradient(135deg, #fcd34d, #f59e0b); }
+
+@media (max-width: 959px) {
+  .oh-hero__visual { min-height: 340px; max-width: 480px; margin-inline: auto; width: 100%; }
 }
 
-/* ---------- Category tiles ---------- */
+/* ---------- Section rhythm ---------- */
+
+.oh-home-section { margin-top: var(--oh-space-2xl) !important; }
+
+/* ---------- Categories (bento) ---------- */
 
 .oh-categories {
-  display: flex;
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: var(--oh-space-md);
-  padding-bottom: var(--oh-space-sm);
-  scroll-snap-type: x mandatory;
-  scrollbar-width: thin;
+  margin-top: var(--oh-space-xl);
   text-align: left;
 }
 
+@media (min-width: 600px) {
+  .oh-categories { grid-template-columns: repeat(2, 1fr); }
+  .oh-category-tile--wide { grid-column: span 2; }
+}
+
+@media (min-width: 1100px) {
+  .oh-categories { grid-template-columns: repeat(6, 1fr); }
+  .oh-category-tile { grid-column: span 2; }
+  .oh-category-tile--wide { grid-column: span 3; }
+  .oh-category-tile:nth-child(2) { grid-column: span 3; }
+}
+
 .oh-category-tile {
+  --accent-rgb: var(--accent);
   position: relative;
   overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-  scroll-snap-align: start;
-  flex: 0 0 78%;
-  max-width: 320px;
-  min-height: 200px;
-  border-radius: var(--oh-radius-lg);
-  background: rgb(var(--v-theme-surface));
-  border: 1px solid rgb(var(--v-theme-border));
-  padding: var(--oh-space-lg);
   display: flex;
   flex-direction: column;
-  transition: transform var(--oh-transition-base), box-shadow var(--oh-transition-base);
-}
-
-.oh-category-tile:hover,
-.oh-category-tile:focus-visible {
-  transform: translateY(-4px);
-  box-shadow: var(--oh-shadow-md);
-}
-
-/* The tile itself sets `overflow: hidden` (for the watermark/tint
-   layers below) which clips the global `:focus-visible` outline before
-   it can render — an inset ring painted inside the tile's own border
-   box is never subject to that clipping, so keyboard focus stays
-   visible here even though the shared outline can't be. */
-.oh-category-tile:focus-visible {
-  outline: none;
-  box-shadow: var(--oh-shadow-md), inset 0 0 0 3px rgb(var(--v-theme-secondary));
-}
-
-/* Every tile's icon well/label/description keeps its natural size in
-   the fixed-height grid row — without this, a flex column's default
-   `min-height: auto` lets the browser shrink (even crush to nothing) a
-   clamped paragraph instead of honoring its line-clamp. */
-.oh-category-tile > * { flex-shrink: 0; }
-
-.oh-category-tile__label { font-size: 1.0625rem; }
-.oh-category-tile__description {
-  max-width: 32ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-/* Featured */
-.oh-category-tile--featured {
-  background: rgb(var(--v-theme-categoryEmergency));
-  color: #fff;
-  border-color: transparent;
-}
-.oh-category-tile--featured .oh-category-tile__label { font-size: 1.375rem; color: #fff; }
-.oh-category-tile--featured .oh-category-tile__description { color: rgba(255, 255, 255, 0.85); max-width: 40ch; }
-.oh-category-tile__watermark {
-  position: absolute;
-  right: -18px;
-  bottom: -18px;
-  opacity: 0.16;
-  color: #fff;
-}
-
-/* Health & Environment: the same rich solid-field recipe as Emergency
-   (own hue, white text, ghost watermark) so the whole grid reads as one
-   premium family — composition varies so each keeps its own identity. */
-.oh-category-tile--health,
-.oh-category-tile--environment {
-  color: #fff;
-  border-color: transparent;
-}
-.oh-category-tile--health { background: rgb(var(--v-theme-categoryHealth)); }
-.oh-category-tile--environment { background: rgb(var(--v-theme-categoryEnvironment)); }
-
-.oh-category-tile--health .oh-category-tile__label,
-.oh-category-tile--environment .oh-category-tile__label { color: #fff; }
-.oh-category-tile--health .oh-category-tile__description,
-.oh-category-tile--environment .oh-category-tile__description { color: rgba(255, 255, 255, 0.85); }
-
-.oh-category-tile__watermark--health {
-  right: -12px;
-  top: -12px;
-  bottom: auto;
-  opacity: 0.14;
-}
-
-/* Environment: horizontally centered, but still anchored to the top of
-   the card's own padding like every other tile — only the alignment
-   axis differs, not the vertical rhythm. */
-.oh-category-tile--environment {
-  align-items: center;
-  text-align: center;
-}
-.oh-category-tile--environment .oh-category-tile__description {
-  max-width: 26ch;
-}
-.oh-category-tile__halo {
-  display: inline-flex;
-  padding: 5px;
-  border-radius: 50%;
-  border: 2px dashed rgba(255, 255, 255, 0.35);
-}
-
-/* Corner */
-.oh-category-tile--corner { position: relative; }
-.oh-category-tile__watermark--corner {
-  right: -12px;
-  bottom: -12px;
+  justify-content: space-between;
+  gap: var(--oh-space-lg);
+  min-height: 200px;
+  padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-xl);
+  text-decoration: none;
   color: rgb(var(--v-theme-textPrimary));
-  opacity: 0.05;
+  border: 1px solid rgb(var(--v-theme-border));
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(var(--accent), 0.16), transparent 60%),
+    rgb(var(--v-theme-surface));
 }
 
-/* Tinted */
-.oh-category-tile--tinted { position: relative; border-color: transparent; }
-.oh-category-tile__tint { position: absolute; inset: 0; z-index: 0; }
-.oh-category-tile__tinted-well { position: relative; z-index: 1; box-shadow: var(--oh-shadow-sm); }
-.oh-category-tile--tinted .oh-category-tile__label,
-.oh-category-tile--tinted .oh-category-tile__description { position: relative; z-index: 1; }
-
-@media (min-width: 768px) {
-  .oh-categories {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-auto-rows: 190px;
-    overflow: visible;
-    padding-bottom: 0;
-  }
-
-  .oh-category-tile { max-width: none; min-height: 0; }
-
-  .oh-category-tile--featured {
-    grid-column: span 2;
-    grid-row: span 2;
-  }
+.oh-category-tile__well {
+  background: rgb(var(--accent));
+  box-shadow: 0 12px 24px -10px rgba(var(--accent), 0.7);
 }
 
-/* ---------- How it works: editorial zigzag journey ---------- */
+.oh-category-tile__watermark {
+  position: absolute !important;
+  right: -24px;
+  bottom: -34px;
+  color: rgb(var(--accent)) !important;
+  opacity: 0.1;
+  transform: rotate(-12deg);
+  pointer-events: none;
+}
+
+.oh-category-tile__label { font-size: 1.15rem; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.01em; }
+.oh-category-tile__description { margin: 0; font-size: 0.9rem; color: rgb(var(--v-theme-textSecondary)); max-width: 34ch; }
+
+.oh-category-tile__arrow {
+  position: absolute !important;
+  top: var(--oh-space-lg);
+  right: var(--oh-space-lg);
+  color: rgb(var(--v-theme-textSecondary));
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  transition: opacity var(--oh-transition-base), transform var(--oh-transition-base);
+}
+.oh-category-tile:hover .oh-category-tile__arrow,
+.oh-category-tile:focus-visible .oh-category-tile__arrow {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Journey ---------- */
 
 .oh-journey {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-xl);
-  max-width: 720px;
-  margin: var(--oh-space-lg) auto 0;
-  padding: 0;
   list-style: none;
+  padding: 0;
+  margin: var(--oh-space-xl) 0 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--oh-space-md);
+  text-align: left;
 }
 
-.oh-journey::before {
-  content: '';
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 34px;
-  width: 2px;
-  background-image: linear-gradient(rgba(var(--v-theme-primary), 0.2) 50%, transparent 50%);
-  background-size: 2px 12px;
+@media (min-width: 800px) {
+  .oh-journey { grid-template-columns: repeat(3, 1fr); }
 }
 
 .oh-journey__step {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--oh-space-lg);
-  text-align: left;
+  padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-xl);
+  border: 1px solid rgb(var(--v-theme-border));
+  background: rgb(var(--v-theme-surface));
+  overflow: hidden;
 }
 
-.oh-journey__marker {
-  position: relative;
-  flex-shrink: 0;
-  z-index: 1;
-}
+.oh-journey__icon { background: var(--oh-gradient-brand); box-shadow: var(--oh-shadow-glow); }
 
 .oh-journey__number {
   position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: rgb(var(--v-theme-secondary));
-  color: #fff;
-  font-size: 0.6875rem;
+  top: 14px;
+  right: 20px;
+  font-size: 3.4rem;
   font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid rgb(var(--v-theme-surface));
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: rgba(var(--v-theme-primary), 0.1);
 }
 
-@media (min-width: 768px) {
-  .oh-journey::before { left: 50%; transform: translateX(-1px); }
-
-  .oh-journey__step {
-    justify-content: flex-start;
-    padding-inline-end: 52%;
-  }
-
-  .oh-journey__step--reverse {
-    flex-direction: row-reverse;
-    text-align: right;
-    padding-inline-end: 0;
-    padding-inline-start: 52%;
-  }
-}
-
-/* ---------- CTA: an integrated dark panel, not an isolated gradient block ---------- */
+/* ---------- CTA ---------- */
 
 .oh-cta-panel {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  margin-top: var(--oh-space-2xl);
+  padding: var(--oh-space-xl) var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   background: var(--oh-gradient-operational);
-  padding: var(--oh-space-xl) var(--oh-space-lg);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--oh-space-md);
-  margin-block: var(--oh-space-lg);
+  align-items: flex-start;
+  gap: var(--oh-space-lg);
+  box-shadow: var(--oh-shadow-lg);
+}
+
+@media (min-width: 800px) {
+  .oh-cta-panel {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--oh-space-2xl);
+  }
 }
 
 .oh-cta-panel__glow {
   position: absolute;
-  inset: -20% -20% auto auto;
-  width: 50%;
-  aspect-ratio: 1 / 1;
+  inset: -40% -10% auto auto;
+  width: 55%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--v-theme-secondary), 0.32), transparent 70%);
-  z-index: 0;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.45), transparent 70%);
+  z-index: -1;
 }
 
-.oh-cta-panel__mark,
-.oh-cta-panel__text,
-.oh-cta-panel__button {
-  position: relative;
-  z-index: 1;
-}
-
-.oh-cta-panel__message {
-  color: rgba(255, 255, 255, 0.85);
-  max-width: 46ch;
-}
-
-@media (min-width: 768px) {
-  .oh-cta-panel {
-    flex-direction: row;
-    text-align: left;
-    padding: var(--oh-space-xl) var(--oh-space-2xl);
-  }
-  .oh-cta-panel__text { flex: 1 1 auto; }
-  .oh-cta-panel__button { flex-shrink: 0; }
-}
+.oh-cta-panel__dots { position: absolute; inset: 0; z-index: -1; opacity: 0.5; }
+.oh-cta-panel__text { max-width: 52ch; }
+.oh-cta-panel__message { color: rgba(255, 255, 255, 0.82); }
+.oh-cta-panel__button { color: #312e81 !important; flex-shrink: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .oh-category-tile {
-    transition: none;
-  }
+  .oh-preview { animation: none; }
 }
 </style>

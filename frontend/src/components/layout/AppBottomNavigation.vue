@@ -28,10 +28,10 @@ const items = computed(() => {
     :model-value="activeValue"
     tag="nav"
     :aria-label="t('navigation.mobileLandmark')"
-    color="secondary"
+    color="primary"
     grow
     elevation="0"
-    class="oh-bottom-nav"
+    class="oh-bottom-nav oh-glass"
   >
     <VBtn
       v-for="item in items"
@@ -48,25 +48,30 @@ const items = computed(() => {
 <style scoped>
 .oh-bottom-nav {
   padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid rgb(var(--v-theme-border));
-  box-shadow: var(--oh-shadow-sm);
+  border-width: 1px 0 0 0;
+  background: var(--oh-glass-bg) !important;
+}
+
+.oh-bottom-nav :deep(.v-btn) {
+  border-radius: var(--oh-radius-md);
+  color: rgb(var(--v-theme-textSecondary));
 }
 
 .oh-bottom-nav :deep(.v-btn--selected) {
+  background: transparent;
   font-weight: 700;
-  position: relative;
+  color: rgb(var(--v-theme-primary));
 }
 
-.oh-bottom-nav :deep(.v-btn--selected)::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 28px;
-  height: 3px;
-  border-radius: 0 0 var(--oh-radius-sm) var(--oh-radius-sm);
-  background: rgb(var(--v-theme-secondary));
+.oh-bottom-nav :deep(.v-btn--selected .v-btn__overlay) {
+  display: none;
+}
+
+.oh-bottom-nav :deep(.v-btn--selected .v-icon) {
+  background: rgba(var(--v-theme-primary), 0.14);
+  border-radius: 999px;
+  width: 56px;
+  height: 30px;
 }
 
 @media (prefers-reduced-motion: reduce) {

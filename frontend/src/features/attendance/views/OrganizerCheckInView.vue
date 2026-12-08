@@ -75,7 +75,7 @@ watch(
 watch(
   () => attendanceStore.qrSession?.token,
   async (token) => {
-    qrDataUrl.value = token ? await QRCode.toDataURL(token, { margin: 1, width: 220 }) : ''
+    qrDataUrl.value = token ? await QRCode.toDataURL(token, { margin: 1, width: 640, color: { dark: '#0F1226', light: '#FFFFFF' } }) : ''
   },
   { immediate: true }
 )
@@ -101,6 +101,15 @@ const countdownLabel = computed(() => {
 })
 
 const showWindowNotice = computed(() => Boolean(action.value) && !isWithinCheckInWindow(action.value))
+
+async function copyCode() {
+  try {
+    await navigator.clipboard.writeText(attendanceStore.qrSession.token)
+    notificationsStore.notify(t('attendance.checkIn.codeCopied'), { type: 'success' })
+  } catch {
+    notificationsStore.notify(t('attendance.errors.generic'), { type: 'error' })
+  }
+}
 
 async function handleRegenerate() {
   try {
@@ -179,47 +188,97 @@ async function handleRegenerate() {
           {{ t('attendance.checkIn.windowOutsideNotice') }}
         </VAlert>
 
-        <OHCard class="pa-5 mt-4 text-center">
-          <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ t('attendance.checkIn.qrSectionTitle') }}</h2>
+        <div class="oh-checkin-grid mt-4">
+          <OHCard class="oh-checkin-qr pa-6 text-center">
+            <h2 class="text-subtitle-1 font-weight-bold mb-1">{{ t('attendance.checkIn.qrSectionTitle') }}</h2>
+            <p class="text-body-2 text-textSecondary mb-4">{{ t('attendance.checkIn.showHint') }}</p>
 
-          <LoadingState v-if="attendanceStore.qrSessionLoading && !qrDataUrl" :label="t('attendance.checkIn.loading')" />
+            <LoadingState v-if="attendanceStore.qrSessionLoading && !qrDataUrl" :label="t('attendance.checkIn.loading')" />
 
-          <template v-else-if="qrDataUrl">
-            <img
-              :src="qrDataUrl"
-              :alt="t('attendance.checkIn.qrImageAlt')"
-              width="220"
-              height="220"
-              class="mx-auto d-block mb-3"
-              :style="isExpired ? 'opacity: 0.35' : ''"
-            />
-            <p v-if="!isExpired" class="text-body-2 text-textSecondary mb-3" role="status">
-              {{ t('attendance.checkIn.qrExpiresIn', { time: countdownLabel }) }}
-            </p>
-            <SignalStatusBadge v-else emphasis="solid" color="error" class="mb-3" :label="t('attendance.checkIn.qrExpired')" />
-            <div>
-              <OHButton
-                color="primary"
-                variant="tonal"
-                prepend-icon="mdi-refresh"
-                :loading="attendanceStore.qrSessionLoading"
-                :disabled="attendanceStore.qrSessionLoading"
-                @click="handleRegenerate"
-              >
-                {{ t('attendance.checkIn.regenerate') }}
+            <template v-else-if="qrDataUrl">
+              <div class="oh-checkin-qr__frame" :class="{ 'oh-checkin-qr__frame--expired': isExpired }">
+                <img :src="qrDataUrl" :alt="t('attendance.checkIn.qrImageAlt')" />
+              </div>
+              <p v-if="!isExpired" class="text-body-2 text-textSecondary my-3" role="status">
+                {{ t('attendance.checkIn.qrExpiresIn', { time: countdownLabel }) }}
+              </p>
+              <SignalStatusBadge v-else emphasis="solid" color="error" class="my-3" :label="t('attendance.checkIn.qrExpired')" />
+              <div class="d-flex flex-wrap justify-center ga-2">
+                <OHButton
+                  color="primary"
+                  prepend-icon="mdi-refresh"
+                  :loading="attendanceStore.qrSessionLoading"
+                  :disabled="attendanceStore.qrSessionLoading"
+                  @click="handleRegenerate"
+                >
+                  {{ t('attendance.checkIn.regenerate') }}
+                </OHButton>
+                <OHButton variant="tonal" prepend-icon="mdi-content-copy" @click="copyCode">
+                  {{ t('attendance.checkIn.copyCode') }}
+                </OHButton>
+              </div>
+            </template>
+          </OHCard>
+
+          <div class="d-flex flex-column ga-4">
+            <OHCard class="pa-5">
+              <ol class="oh-checkin-steps">
+                <li v-for="n in 3" :key="n">
+                  <span class="oh-checkin-steps__n" aria-hidden="true">{{ n }}</span>
+                  <span>{{ t(`attendance.checkIn.howStep${n}`) }}</span>
+                </li>
+              </ol>
+            </OHCard>
+
+            <OHCard class="pa-5">
+              <h2 class="text-subtitle-1 font-weight-bold mb-2">{{ t('attendance.checkIn.manualSectionTitle') }}</h2>
+              <p class="text-body-2 text-textSecondary mb-4">{{ t('attendance.checkIn.manualSectionDescription') }}</p>
+              <OHButton color="primary" variant="tonal" prepend-icon="mdi-account-multiple-outline" :to="organizerActionParticipantsPath(action.id)">
+                {{ t('organizer.details.viewParticipants') }}
               </OHButton>
-            </div>
-          </template>
-        </OHCard>
-
-        <OHCard class="pa-5 mt-4">
-          <h2 class="text-subtitle-1 font-weight-bold mb-2">{{ t('attendance.checkIn.manualSectionTitle') }}</h2>
-          <p class="text-body-2 text-textSecondary mb-3">{{ t('organizer.details.viewParticipants') }}</p>
-          <OHButton color="primary" variant="tonal" prepend-icon="mdi-account-multiple-outline" :to="organizerActionParticipantsPath(action.id)">
-            {{ t('organizer.details.viewParticipants') }}
-          </OHButton>
-        </OHCard>
+            </OHCard>
+          </div>
+        </div>
       </template>
     </template>
   </DefaultLayout>
 </template>
+
+<style scoped>
+.oh-checkin-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--oh-space-md);
+  align-items: start;
+}
+@media (min-width: 960px) {
+  .oh-checkin-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); }
+}
+
+.oh-checkin-qr__frame {
+  width: min(100%, 340px);
+  margin-inline: auto;
+  padding: 14px;
+  border-radius: var(--oh-radius-lg);
+  background: #fff;
+  box-shadow: var(--oh-shadow-md);
+  transition: opacity var(--oh-transition-base);
+}
+.oh-checkin-qr__frame img { display: block; width: 100%; height: auto; }
+.oh-checkin-qr__frame--expired { opacity: 0.3; }
+
+.oh-checkin-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.oh-checkin-steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.95rem; }
+.oh-checkin-steps__n {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-primary), 0.12);
+}
+</style>

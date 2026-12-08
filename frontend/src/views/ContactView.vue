@@ -78,9 +78,10 @@ function resetForm() {
 <template>
   <DefaultLayout>
     <!-- Hero -->
-    <section class="oh-hero oh-surface-wash text-center">
+    <section class="oh-hero text-center">
+      <span class="oh-hero__aurora" aria-hidden="true" />
       <span class="oh-eyebrow mb-4 justify-center">{{ t('pages.contact.hero.eyebrow') }}</span>
-      <h1 class="oh-display font-weight-bold text-textPrimary oh-measure mx-auto">
+      <h1 class="oh-page-title oh-hero__title text-textPrimary mx-auto">
         {{ t('pages.contact.hero.headline') }}
       </h1>
       <p class="text-body-1 text-textSecondary mt-5 oh-measure mx-auto">
@@ -224,13 +225,24 @@ function resetForm() {
 
 <style scoped>
 .oh-hero {
-  padding-block: var(--oh-space-xl) var(--oh-space-2xl);
+  position: relative;
+  isolation: isolate;
+  padding-block: var(--oh-space-lg) var(--oh-space-xl);
 }
 
-@media (min-width: 960px) {
-  .oh-hero {
-    padding-block: var(--oh-space-3xl) var(--oh-space-2xl);
-  }
+.oh-hero__aurora {
+  position: absolute;
+  inset: -120px -20vw 0 -20vw;
+  background: var(--oh-gradient-wash);
+  filter: blur(20px);
+  z-index: -1;
+  pointer-events: none;
+}
+
+.oh-hero__title {
+  font-size: clamp(2.2rem, 1.5rem + 3vw, 3.75rem);
+  letter-spacing: -0.035em;
+  max-width: 18ch;
 }
 
 /* ---------- Contact methods ---------- */

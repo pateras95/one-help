@@ -19,5 +19,8 @@ export default {
   logout: 'Αποσύνδεση',
   accountMenuAriaLabel: 'Μενού λογαριασμού',
   desktopLandmark: 'Κύρια πλοήγηση',
-  mobileLandmark: 'Κύρια πλοήγηση κινητού'
+  mobileLandmark: 'Κύρια πλοήγηση κινητού',
+  themeToggle: 'Εναλλαγή θέματος',
+  themeLight: 'Φωτεινό θέμα',
+  themeDark: 'Σκοτεινό θέμα'
 }

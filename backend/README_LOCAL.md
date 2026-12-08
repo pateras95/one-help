@@ -12,7 +12,7 @@ OneHelp has three moving parts you run locally, plus one optional GUI tool:
 
 | Part | What it is | Lives in |
 |---|---|---|
-| **Frontend** | Vue 3 + Vuetify 3 web app (volunteers, organizers, admins) | `frontend/` |
+| **Frontend** | Vue 3 + Vuetify 4 web app (volunteers, organizers, admins) | `frontend/` |
 | **Backend** | Spring Boot 3 REST API (Java 21) | `backend/` |
 | **MySQL** | MySQL 8 database, schema managed by Flyway | your local MySQL install |
 | **phpMyAdmin** | Optional web GUI for browsing the MySQL database | not part of this repo — see § 10 |
@@ -95,7 +95,7 @@ on my machine but not this one" (see § 15).
 
 ```
 one-help/
-├── frontend/    Vue 3 + Vuetify 3 web application (volunteer/organizer/admin UI)
+├── frontend/    Vue 3 + Vuetify 4 web application (volunteer/organizer/admin UI)
 ├── backend/     Spring Boot 3 + MySQL + Flyway REST API
 └── docs/        Product and technical documentation (architecture, discovery, reports)
 ```

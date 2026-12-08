@@ -8,6 +8,7 @@ import { ROUTES } from '@/constants/routes'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import OHLogo from '@/components/common/OHLogo.vue'
 import OHLanguageSwitcher from '@/components/common/OHLanguageSwitcher.vue'
+import OHThemeToggle from '@/components/common/OHThemeToggle.vue'
 import OHButton from '@/components/common/OHButton.vue'
 import AccountMenu from '@/features/auth/components/AccountMenu.vue'
 
@@ -29,10 +30,10 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
 
 <template>
   <VAppBar
-    color="surface"
+    color="transparent"
     elevation="0"
-    density="comfortable"
-    class="oh-app-bar"
+    height="68"
+    class="oh-app-bar oh-glass"
     :class="{ 'oh-app-bar--elevated': isElevated }"
   >
     <div class="oh-container oh-app-bar__inner">
@@ -62,7 +63,7 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
           <AccountMenu v-if="authStore.isAuthenticated" />
           <template v-else>
             <OHButton variant="text" :to="ROUTES.LOGIN">{{ t('navigation.login') }}</OHButton>
-            <OHButton variant="tonal" color="primary" class="oh-app-bar__cta" :to="ROUTES.REGISTER">
+            <OHButton color="primary" variant="flat" class="oh-app-bar__cta" :to="ROUTES.REGISTER">
               {{ t('navigation.register') }}
             </OHButton>
           </template>
@@ -79,6 +80,7 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
         />
 
         <span class="oh-app-bar__divider" aria-hidden="true" />
+        <OHThemeToggle />
         <OHLanguageSwitcher />
       </div>
     </div>
@@ -87,21 +89,14 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
 
 <style scoped>
 .oh-app-bar {
-  border-bottom: 1px solid rgb(var(--v-theme-border));
-  transition: box-shadow var(--oh-transition-base);
+  border-width: 0 0 1px 0;
+  transition: box-shadow var(--oh-transition-base), background var(--oh-transition-base);
 }
 
 .oh-app-bar--elevated {
   box-shadow: var(--oh-shadow-sm) !important;
-  border-bottom-color: transparent;
 }
 
-/*
- * Vuetify's own toolbar content padding is replaced by `.oh-container`
- * (imported via the shared class above) so the logo/nav/actions align to
- * the exact same column as the rest of the page, instead of Vuetify's
- * smaller built-in bar inset.
- */
 .oh-app-bar :deep(.v-toolbar__content) {
   padding-inline: 0;
 }
@@ -119,59 +114,46 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
   flex: 0 0 auto;
 }
 
+/* The nav sits in a soft pill track; the active item is a raised chip. */
 .oh-app-bar__nav {
-  flex: 1 1 auto;
-  justify-content: center;
+  flex: 0 1 auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(var(--v-theme-primary), 0.07);
+  border: 1px solid rgba(var(--v-theme-primary), 0.1);
 }
 
 .oh-app-bar__divider {
   width: 1px;
-  height: 24px;
+  height: 22px;
   background: rgb(var(--v-theme-border));
   margin-inline: 2px;
 }
 
 .oh-app-bar__cta {
-  box-shadow: none;
+  box-shadow: var(--oh-shadow-glow);
 }
 
-/*
- * Mirrors AppBottomNavigation's selected-item bar indicator (a small
- * brand-colored bar on the edge nearest the content) so desktop and
- * mobile navigation share one visual language instead of the desktop
- * version reading as a plain default Vuetify tonal-button state.
- */
 .oh-app-bar__nav-item {
-  position: relative;
   font-weight: 500;
-  transition: color var(--oh-transition-fast);
+  color: rgb(var(--v-theme-textSecondary));
+  min-width: 0;
+  transition: color var(--oh-transition-fast), background var(--oh-transition-fast), box-shadow var(--oh-transition-fast);
+}
+
+.oh-app-bar__nav-item:hover {
+  color: rgb(var(--v-theme-textPrimary));
 }
 
 .oh-app-bar__nav-item--active {
   color: rgb(var(--v-theme-primary));
   font-weight: 700;
-}
-
-.oh-app-bar__nav-item::after {
-  content: '';
-  position: absolute;
-  bottom: 6px;
-  left: 50%;
-  transform: translateX(-50%) scaleX(0);
-  width: 22px;
-  height: 3px;
-  border-radius: var(--oh-radius-sm);
-  background: rgb(var(--v-theme-secondary));
-  transition: transform var(--oh-transition-base);
-}
-
-.oh-app-bar__nav-item--active::after {
-  transform: translateX(-50%) scaleX(1);
+  background: rgb(var(--v-theme-surface));
+  box-shadow: var(--oh-shadow-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .oh-app-bar__nav-item,
-  .oh-app-bar__nav-item::after,
   .oh-app-bar {
     transition: none;
   }

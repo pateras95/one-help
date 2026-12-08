@@ -36,7 +36,6 @@ defineProps({
   justify-content: space-between;
   gap: var(--oh-space-md);
   padding-bottom: var(--oh-space-lg);
-  border-bottom: 1px solid rgb(var(--v-theme-border));
 }
 
 .oh-page-header__actions {

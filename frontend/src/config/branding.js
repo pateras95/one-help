@@ -1,49 +1,58 @@
 /**
- * Central branding configuration — the "Signal" identity.
+ * Central branding configuration — the "Aurora" identity.
  *
  * Components must read brand values from here instead of hardcoding names,
- * colors or paths so the brand can be updated in one place.
+ * colors or paths so the brand can be updated in one place. Every color
+ * exists in a light and a dark variant under the same token name, so a
+ * component styled with `rgb(var(--v-theme-…))` works in both themes.
  */
+const shared = {
+  categoryHealth: '#E11D74',
+  categoryEnvironment: '#10B981',
+  categorySocial: '#6366F1',
+  categoryAnimals: '#F59E0B',
+  categoryEmergency: '#EF4444'
+}
+
 export const branding = {
   appName: 'OneHelp',
   logoPath: '/branding/logo.svg',
-  colors: {
-    // Deep ink navy — the trust/calm anchor. Headlines, primary buttons,
-    // the wordmark's first half.
-    primary: '#132A4D',
-    // Signal coral — warm, energetic, and deliberately NOT reused by any
-    // status color below, so it reads as a distinct brand accent rather
-    // than colliding with "error"/"urgent" semantics.
-    secondary: '#E85C3F',
-    // Warm amber — the third brand hue, for "attention without alarm"
-    // (featured tiles, in-progress states, highlights).
-    accent: '#F0A93A',
-    success: '#2E8B57',
-    info: '#1F6F93',
-    warning: '#C97A1D',
-    // Reserved exclusively for emergency/urgent contexts — never reused
-    // as a generic "warning" tone elsewhere, so it always means one thing.
-    error: '#C8402E',
-    background: '#FAF8F4',
-    surface: '#FFFFFF',
-    // A warm coral-tinted wash (not a cool grey/teal) so tinted sections
-    // read as deliberately branded, not just "a darker shade of the page".
-    surfaceVariant: '#FCF1EB',
-    // A second, cooler tint used sparingly for operational (organizer/
-    // admin) surfaces so those workspaces feel calm and orderly rather
-    // than reusing the warm public-facing wash everywhere.
-    surfaceOperational: '#EFF2F6',
-    textPrimary: '#1B2333',
-    textSecondary: '#5B6472',
-    border: '#E4DCD2',
-    // Per-category hues — deliberately distinct from each other and from
-    // the semantic roles above, so a category chip and an unrelated
-    // status/urgency chip never accidentally share a color.
-    categoryHealth: '#B5486B',
-    categoryEnvironment: '#2E8B57',
-    categorySocial: '#132A4D',
-    categoryAnimals: '#B8860B',
-    categoryEmergency: '#C8402E'
+  themes: {
+    light: {
+      primary: '#4F46E5',
+      secondary: '#F43F5E',
+      accent: '#F59E0B',
+      success: '#059669',
+      info: '#0284C7',
+      warning: '#D97706',
+      error: '#DC2626',
+      background: '#F6F7FB',
+      surface: '#FFFFFF',
+      surfaceVariant: '#EEF0FF',
+      surfaceOperational: '#F1F3F9',
+      textPrimary: '#0F1226',
+      textSecondary: '#5A6078',
+      border: '#E3E6EF',
+      ...shared
+    },
+    dark: {
+      primary: '#8B87FF',
+      secondary: '#FB7185',
+      accent: '#FBBF24',
+      success: '#34D399',
+      info: '#38BDF8',
+      warning: '#FBBF24',
+      error: '#F87171',
+      background: '#0B0D1A',
+      surface: '#14172A',
+      surfaceVariant: '#1B1F38',
+      surfaceOperational: '#10132A',
+      textPrimary: '#EEF0FF',
+      textSecondary: '#A3A9C6',
+      border: '#272B47',
+      ...shared,
+      categorySocial: '#818CF8'
+    }
   },
   // Mirrors the mobile-first breakpoints from the project guidelines.
   breakpoints: {
