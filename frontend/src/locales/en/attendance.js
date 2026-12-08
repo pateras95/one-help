@@ -18,7 +18,7 @@ export default {
     notCheckedIn: 'There is no active check-in to check out from.',
     invalidToken: 'This QR code is not valid.',
     expiredToken: 'This QR code has expired.',
-    outsideCheckInWindow: 'Check-in is open from 30 minutes before the start until 3 hours after it.',
+    outsideCheckInWindow: 'Check-in is open from 30 minutes before the start until 1 hour after the end (3 hours after the start if there is no end time).',
     generic: 'Something went wrong. Please try again.'
   },
   checkIn: {
@@ -32,7 +32,7 @@ export default {
     qrExpired: 'Code expired',
     regenerate: 'Generate new code',
     regenerateSuccess: 'A new QR code was generated.',
-    windowOutsideNotice: "Volunteers can scan this code only from 30 minutes before the start until 3 hours after it. Outside that window their scan is rejected — you can still check volunteers in manually.",
+    windowOutsideNotice: "Volunteers can scan this code only from 30 minutes before the start until 1 hour after the end (3 hours after the start if no end time is set). Outside that window their scan is rejected — you can still check volunteers in manually.",
     showHint: 'Show this code to your volunteers. They scan it with the OneHelp app on their own phone.',
     howStep1: 'Display this screen on site — a laptop, tablet or phone.',
     howStep2: 'Volunteers open Check-in in OneHelp and scan the code.',

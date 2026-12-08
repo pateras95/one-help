@@ -138,6 +138,12 @@ async function handleLogout() {
         />
         <VListItem
           v-if="authStore.hasRole(ROLES.VOLUNTEER)"
+          :to="ROUTES.MY_HISTORY"
+          prepend-icon="mdi-history"
+          :title="t('participation.history.title')"
+        />
+        <VListItem
+          v-if="authStore.hasRole(ROLES.VOLUNTEER)"
           :to="ROUTES.CHECK_IN"
           prepend-icon="mdi-qrcode-scan"
           :title="t('navigation.checkIn')"

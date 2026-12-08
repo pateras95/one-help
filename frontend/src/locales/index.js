@@ -14,6 +14,7 @@ import elMap from './el/map'
 import elAdmin from './el/admin'
 import elBecomeOrganizer from './el/becomeOrganizer'
 import elOrganizationTypes from './el/organizationTypes'
+import elInbox from './el/inbox'
 
 import enCommon from './en/common'
 import enNavigation from './en/navigation'
@@ -31,9 +32,11 @@ import enMap from './en/map'
 import enAdmin from './en/admin'
 import enBecomeOrganizer from './en/becomeOrganizer'
 import enOrganizationTypes from './en/organizationTypes'
+import enInbox from './en/inbox'
 
 export const messages = {
   el: {
+    inbox: elInbox,
     common: elCommon,
     navigation: elNavigation,
     home: elHome,
@@ -52,6 +55,7 @@ export const messages = {
     organizationTypes: elOrganizationTypes
   },
   en: {
+    inbox: enInbox,
     common: enCommon,
     navigation: enNavigation,
     home: enHome,

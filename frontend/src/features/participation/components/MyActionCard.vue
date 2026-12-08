@@ -98,7 +98,7 @@ const formattedCheckedInAt = computed(() => {
         <div class="oh-action-card__meta mb-3">
           <div class="oh-action-card__meta-cell">
             <VIcon icon="mdi-calendar-blank-outline" size="16" aria-hidden="true" />
-            <span class="text-capitalize">{{ formattedDate }} · {{ action.startTime }}</span>
+            <span class="text-capitalize">{{ formattedDate }} · {{ action.startTime }}<template v-if="action.endTime">–{{ action.endTime }}</template></span>
           </div>
           <div class="oh-action-card__meta-cell">
             <VIcon icon="mdi-map-marker-outline" size="16" aria-hidden="true" />

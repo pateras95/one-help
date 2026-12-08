@@ -36,6 +36,16 @@ export const authRoutes = [
     }
   },
   {
+    path: ROUTES.MY_HISTORY,
+    name: 'my-history',
+    component: () => import('@/features/participation/views/VolunteerHistoryView.vue'),
+    meta: {
+      titleKey: 'participation.history.title',
+      requiresAuth: true,
+      roles: [ROLES.VOLUNTEER]
+    }
+  },
+  {
     path: ROUTES.ACCOUNT,
     name: 'account',
     component: () => import('@/features/auth/views/AccountView.vue'),

@@ -11,6 +11,7 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   MY_ACTIONS: '/my-actions',
+  MY_HISTORY: '/my-history',
   ORGANIZER: '/organizer',
   ORGANIZER_NEW_ACTION: '/organizer/actions/new',
   ORGANIZER_ORGANIZATION: '/organizer/organization',

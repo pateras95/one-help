@@ -9,6 +9,7 @@ import { useAuthStore } from '@/features/auth/stores/auth.store'
 import OHLogo from '@/components/common/OHLogo.vue'
 import OHLanguageSwitcher from '@/components/common/OHLanguageSwitcher.vue'
 import OHThemeToggle from '@/components/common/OHThemeToggle.vue'
+import NotificationBell from '@/features/notifications/components/NotificationBell.vue'
 import OHButton from '@/components/common/OHButton.vue'
 import AccountMenu from '@/features/auth/components/AccountMenu.vue'
 
@@ -80,6 +81,7 @@ onUnmounted(() => window.removeEventListener('scroll', handleScroll))
         />
 
         <span class="oh-app-bar__divider" aria-hidden="true" />
+        <NotificationBell />
         <OHThemeToggle />
         <OHLanguageSwitcher />
       </div>

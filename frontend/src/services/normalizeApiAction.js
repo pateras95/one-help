@@ -82,6 +82,10 @@ function normalizeOrganizationDetails(details, lang) {
  * @param {'el'|'en'} lang
  * @returns {Object}
  */
+function endTimeOf(data) {
+  return data.endAt ? formatInstantInZone(data.endAt, data.timezone).time : null
+}
+
 export function normalizeApiActionSummary(data, lang) {
   const { date, time } = formatInstantInZone(data.startAt, data.timezone)
   return {
@@ -96,6 +100,9 @@ export function normalizeApiActionSummary(data, lang) {
     longitude: data.longitude ?? null,
     date,
     startTime: time,
+    endTime: endTimeOf(data),
+    startAt: data.startAt,
+    endAt: data.endAt ?? null,
     capacity: data.capacity,
     registeredCount: data.registeredCount,
     urgency: upperSnakeToCamel(data.urgency),
@@ -188,6 +195,7 @@ export function normalizeApiOrganizerAction(data) {
     longitude: data.longitude ?? null,
     date,
     startTime: time,
+    endTime: endTimeOf(data),
     capacity: data.capacity,
     registeredCount: data.registeredCount,
     urgency: upperSnakeToCamel(data.urgency),
@@ -223,17 +231,20 @@ export function normalizeApiOrganizerAction(data) {
  * @returns {Object}
  */
 export function toApiActionRequest(payload, timezone = 'Europe/Athens') {
-  const municipalityText = payload.municipality.trim()
+  const municipality =
+    typeof payload.municipality === 'string'
+      ? { el: payload.municipality.trim(), en: payload.municipality.trim() }
+      : { el: payload.municipality.el.trim(), en: payload.municipality.en.trim() }
   const request = {
     category: categoryIdToApi(payload.categoryId),
     title: { el: payload.title.el.trim(), en: payload.title.en.trim() },
     description: { el: payload.description.el.trim(), en: payload.description.en.trim() },
     locationName: { el: payload.locationName.el.trim(), en: payload.locationName.en.trim() },
-    municipality: { el: municipalityText, en: municipalityText },
+    municipality,
     latitude: payload.latitude ?? null,
     longitude: payload.longitude ?? null,
     startAt: zonedTimeToUtcIso(payload.date, payload.startTime, timezone),
-    endAt: null,
+    endAt: payload.endTime ? zonedTimeToUtcIso(payload.date, payload.endTime, timezone) : null,
     timezone,
     capacity: payload.capacity,
     urgency: camelToUpperSnake(payload.urgency),

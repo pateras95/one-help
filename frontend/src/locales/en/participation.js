@@ -1,4 +1,23 @@
 export default {
+  history: {
+    "title": "History & hours",
+    "subtitle": "Your confirmed volunteering — checked in at the action — and the hours you gave.",
+    "certificate": "Print certificate",
+    "hours": "Volunteer hours",
+    "actions": "Actions attended",
+    "organizations": "Organizations helped",
+    "hoursShort": "h",
+    "hoursLong": "volunteer hours",
+    "emptyTitle": "No attended actions yet",
+    "emptyMessage": "Once you check in at an action, it shows up here with your hours.",
+    "unknownHoursNote": "Some actions have no check-out or end time, so their hours are not counted.",
+    "certificateTitle": "Volunteering certificate",
+    "certificateText": "This certifies that {name} took part in the volunteering actions below, with attendance recorded through OneHelp.",
+    "colAction": "Action",
+    "colOrganization": "Organization",
+    "colDate": "Date",
+    "issuedOn": "Issued on {date}"
+  },
   panelTitle: 'Participate',
   cta: {
     signInTitle: 'Sign in to join',

@@ -124,7 +124,7 @@ watch(() => route.params.actionId, load)
           <VIcon icon="mdi-calendar-blank-outline" size="22" color="primary" aria-hidden="true" />
           <div>
             <span class="oh-ad-fact__label">{{ t('actions.details.whenTitle') }}</span>
-            <span class="oh-ad-fact__value"><span class="text-capitalize">{{ formattedDate }}</span> · {{ displayAction.startTime }}</span>
+            <span class="oh-ad-fact__value"><span class="text-capitalize">{{ formattedDate }}</span> · {{ displayAction.startTime }}<template v-if="displayAction.endTime">–{{ displayAction.endTime }}</template></span>
           </div>
         </li>
         <li class="oh-ad-fact">

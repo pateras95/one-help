@@ -71,9 +71,12 @@ export default {
     categoryLabel: 'Category',
     dateLabel: 'Date',
     startTimeLabel: 'Start time',
+    endTimeLabel: 'End time (optional)',
+    endTimeHint: 'Used for volunteer hours and when check-in closes.',
     locationNameElLabel: 'Location name (Greek)',
     locationNameEnLabel: 'Location name (English)',
-    municipalityLabel: 'City / municipality',
+    municipalityElLabel: 'City / municipality (Greek)',
+    municipalityEnLabel: 'City / municipality (English)',
     capacityLabel: 'Maximum participants',
     urgencyLabel: 'Urgency level',
     equipmentElLabel: 'Required equipment (Greek)',
@@ -96,6 +99,7 @@ export default {
       invalidCategory: 'Choose a valid category.',
       invalidDate: 'The date must be valid and not already in the past.',
       invalidTime: 'Enter a valid time (HH:MM).',
+      endBeforeStart: 'The end time must be after the start time (same day).',
       invalidCapacity: 'Maximum participants must be greater than zero.',
       capacityBelowConfirmed: 'Maximum participants cannot be lower than the already-confirmed participants ({confirmed}).'
     },
@@ -157,6 +161,17 @@ export default {
     successRepublish: 'The action was republished.'
   },
   participants: {
+    "exportCsv": "Export attendance (CSV)",
+    "csv": {
+      "name": "Name",
+      "email": "Email",
+      "status": "Participation",
+      "attendance": "Attendance",
+      "method": "Check-in method",
+      "checkedIn": "Checked in",
+      "checkedOut": "Checked out",
+      "hours": "Hours"
+    },
     title: 'Participants',
     backToAction: 'Back to action',
     confirmedCount: 'Confirmed: {count}',

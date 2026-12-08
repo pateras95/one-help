@@ -56,6 +56,7 @@ function placeMarker(lat, lng) {
   }
   marker = L.marker([lat, lng], { icon: markerIcon(), draggable: true, keyboard: false })
   marker.on('dragend', () => {
+    internalChange = true
     const { lat: newLat, lng: newLng } = marker.getLatLng().wrap()
     emit('update:location', { lat: newLat, lng: newLng })
   })
@@ -81,8 +82,11 @@ function syncMarkerFromProps() {
   }
 }
 
+let internalChange = false
+
 function handleMapClick(event) {
   const { lat, lng } = event.latlng.wrap()
+  internalChange = true
   placeMarker(lat, lng)
   emit('update:location', { lat, lng })
 }
@@ -117,7 +121,18 @@ onBeforeUnmount(() => {
 
 // Edit-mode load and the form's "Clear location" both change the props
 // from outside — re-sync the marker (or remove it) accordingly.
-watch(() => [props.latitude, props.longitude], syncMarkerFromProps)
+watch(
+  () => [props.latitude, props.longitude],
+  () => {
+    syncMarkerFromProps()
+    // A change that did not come from our own click/drag (address search,
+    // "use my location", edit-mode load) also brings the map to the spot.
+    if (!internalChange && map && props.latitude != null && props.longitude != null) {
+      map.setView([props.latitude, props.longitude], Math.max(map.getZoom(), 16))
+    }
+    internalChange = false
+  }
+)
 
 /** Call after the picker's container becomes visible/resized (e.g. an
  * accordion/tab reveal) without Leaflet's own resize detection noticing. */

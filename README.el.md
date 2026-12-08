@@ -105,8 +105,9 @@ one-help/
 | Actions (δημόσια ανακάλυψη, διαχείριση από διοργανωτή, έλεγχος από admin) | ✅ Πραγματικό backend |
 | Participation (συμμετοχή/ακύρωση, χωρητικότητα, «Οι δράσεις μου») | ✅ Πραγματικό backend |
 | Attendance & QR Check-In | ✅ Πραγματικό backend |
-| Reports | 🚧 Μόνο mock στο frontend — δεν έχει υλοποιηθεί ακόμη |
-| Admin Activity log | 🚧 Μόνο mock στο frontend — δεν έχει υλοποιηθεί ακόμη |
+| Reports (volunteer problem reports + admin review) | ✅ Real backend |
+| Admin Activity log | ✅ Real backend |
+| Notifications (in-app, for organizers) | ✅ Real backend |
 
 Κάθε domain με «✅ Πραγματικό backend» υποστηρίζεται από MySQL μέσω Spring Boot,
 χωρίς κανένα εναπομείναν localStorage/mock fallback στο frontend για αυτό το

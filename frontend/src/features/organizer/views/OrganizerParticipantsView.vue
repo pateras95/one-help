@@ -14,6 +14,8 @@ import { PARTICIPATION_STATUS } from '@/features/participation/utils/participati
 import { useAttendanceStore } from '@/features/attendance/stores/attendance.store'
 import { ATTENDANCE_STATUS } from '@/features/attendance/utils/attendanceStatus'
 import { attendanceErrorKey } from '@/features/attendance/utils/attendanceErrors'
+import { buildCsv, downloadCsv, safeFilename } from '@/features/attendance/utils/attendanceCsv'
+import { attendedHours } from '@/features/attendance/utils/volunteerHours'
 import { ROUTES, organizerActionDetailsPath, organizerActionCheckInPath } from '@/constants/routes'
 import { useOrganizerStore } from '../stores/organizer.store'
 import { ORGANIZER_ACTION_STATUS } from '../utils/organizerActionStatus'
@@ -72,6 +74,35 @@ function canManualCheckIn(participant) {
 
 function canCheckOut(participant) {
   return attendanceStatusFor(participant) === ATTENDANCE_STATUS.CHECKED_IN
+}
+
+function exportCsv() {
+  const stamp = (iso) => (iso ? new Date(iso).toLocaleString(locale.value === 'en' ? 'en-GB' : 'el-GR') : '')
+  const header = [
+    t('organizer.participants.csv.name'),
+    t('organizer.participants.csv.email'),
+    t('organizer.participants.csv.status'),
+    t('organizer.participants.csv.attendance'),
+    t('organizer.participants.csv.method'),
+    t('organizer.participants.csv.checkedIn'),
+    t('organizer.participants.csv.checkedOut'),
+    t('organizer.participants.csv.hours')
+  ]
+  const rows = organizerStore.participants.map((participant) => {
+    const record = attendanceFor(participant)
+    const hours = record ? attendedHours(record, action.value) : null
+    return [
+      `${participant.firstName ?? ''} ${participant.lastName ?? ''}`.trim(),
+      participant.email,
+      t(`participation.status.${participant.status}`),
+      t(`attendance.status.${attendanceStatusFor(participant)}`),
+      record?.checkInMethod ? t(`attendance.method.${record.checkInMethod}`) : '',
+      stamp(record?.checkedInAt),
+      stamp(record?.checkedOutAt),
+      hours == null ? '' : hours.toFixed(2)
+    ]
+  })
+  downloadCsv(`${safeFilename(actionTitle.value)}-attendance.csv`, buildCsv(header, rows))
 }
 
 async function handleManualCheckIn(participant) {
@@ -157,15 +188,25 @@ function fullName(participant) {
         <div>
               <h1 class="oh-page-title font-weight-bold text-textPrimary mb-0">{{ t('organizer.participants.title') }}</h1>
         </div>
-        <OHButton
-          v-if="isPublished"
-          variant="tonal"
-          color="primary"
-          prepend-icon="mdi-qrcode"
-          :to="organizerActionCheckInPath(actionId)"
-        >
-          {{ t('attendance.checkIn.pageTitle') }}
-        </OHButton>
+        <div class="d-flex flex-wrap ga-2">
+          <OHButton
+            variant="outlined"
+            prepend-icon="mdi-download-outline"
+            :disabled="organizerStore.participants.length === 0"
+            @click="exportCsv"
+          >
+            {{ t('organizer.participants.exportCsv') }}
+          </OHButton>
+          <OHButton
+            v-if="isPublished"
+            variant="tonal"
+            color="primary"
+            prepend-icon="mdi-qrcode"
+            :to="organizerActionCheckInPath(actionId)"
+          >
+            {{ t('attendance.checkIn.pageTitle') }}
+          </OHButton>
+        </div>
       </div>
       <p class="text-body-2 text-textSecondary mb-6">{{ actionTitle }}</p>
 

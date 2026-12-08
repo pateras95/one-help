@@ -98,8 +98,9 @@ isn't) used for locally.
 | Actions (public discovery, organizer management, admin moderation) | ✅ Real backend |
 | Participation (join/cancel, capacity, "My Actions") | ✅ Real backend |
 | Attendance & QR Check-In | ✅ Real backend |
-| Reports | 🚧 Frontend mock only — not yet built |
-| Admin Activity log | 🚧 Frontend mock only — not yet built |
+| Reports (volunteer problem reports + admin review) | ✅ Real backend |
+| Admin Activity log | ✅ Real backend |
+| Notifications (in-app, for organizers) | ✅ Real backend |
 
 Every "✅ Real backend" domain is backed by MySQL through Spring Boot, with no
 localStorage/mock fallback left in the frontend for that domain. See

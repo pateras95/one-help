@@ -10,7 +10,6 @@ import ErrorState from '@/components/feedback/ErrorState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import { useNotificationsStore } from '@/stores/notifications.store'
 import { localizeField } from '@/features/organizer/utils/localizeField'
-import { getUserById } from '@/features/auth/services/auth.service'
 import { getModeratedActionById, hideAction as hideActionRequest } from '../services/actionModeration.service'
 import { useAuthStore } from '@/features/auth/stores/auth.store'
 import AdminNavTabs from '../components/AdminNavTabs.vue'
@@ -28,20 +27,13 @@ const authStore = useAuthStore()
 
 const enriching = ref(false)
 const actionsById = ref(new Map())
-const usersById = ref(new Map())
 
 async function enrich() {
   enriching.value = true
   const actionIds = [...new Set(reportsStore.reports.map((report) => report.actionId))]
-  const userIds = [...new Set(reportsStore.reports.map((report) => report.reporterUserId))]
 
-  const [actions, users] = await Promise.all([
-    Promise.all(actionIds.map((id) => getModeratedActionById(id))),
-    Promise.all(userIds.map((id) => getUserById(id)))
-  ])
-
+  const actions = await Promise.all(actionIds.map((id) => getModeratedActionById(id).catch(() => null)))
   actionsById.value = new Map(actionIds.map((id, index) => [id, actions[index]]))
-  usersById.value = new Map(userIds.map((id, index) => [id, users[index]]))
   enriching.value = false
 }
 
@@ -66,12 +58,11 @@ function actionFor(report) {
   return actionsById.value.get(report.actionId) ?? null
 }
 function actionTitle(report) {
-  const action = actionFor(report)
-  return action ? localizeField(action.title, locale.value) : t('admin.reports.missingAction')
+  const title = localizeField(report.actionTitle, locale.value)
+  return title || t('admin.reports.missingAction')
 }
 function reporterName(report) {
-  const user = usersById.value.get(report.reporterUserId)
-  return user ? `${user.firstName} ${user.lastName}` : ''
+  return report.reporterName
 }
 
 function formatDateTime(isoString) {

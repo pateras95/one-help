@@ -23,7 +23,8 @@
  */
 export const CHECK_IN_WINDOW = {
   OPENS_MINUTES_BEFORE_START: 30,
-  CLOSES_MINUTES_AFTER_START: 180
+  CLOSES_MINUTES_AFTER_START: 180,
+  CLOSES_MINUTES_AFTER_END: 60
 }
 
 /** Combines an action's `date` + `startTime` into a real Date instance. */
@@ -39,6 +40,9 @@ export function getActionStartDateTime(action) {
 export function isWithinCheckInWindow(action, now = new Date()) {
   const start = getActionStartDateTime(action)
   const opensAt = new Date(start.getTime() - CHECK_IN_WINDOW.OPENS_MINUTES_BEFORE_START * 60000)
-  const closesAt = new Date(start.getTime() + CHECK_IN_WINDOW.CLOSES_MINUTES_AFTER_START * 60000)
+  const end = action.endAt ? new Date(action.endAt) : action.endTime ? new Date(`${action.date}T${action.endTime}`) : null
+  const closesAt = end
+    ? new Date(end.getTime() + CHECK_IN_WINDOW.CLOSES_MINUTES_AFTER_END * 60000)
+    : new Date(start.getTime() + CHECK_IN_WINDOW.CLOSES_MINUTES_AFTER_START * 60000)
   return now >= opensAt && now <= closesAt
 }
