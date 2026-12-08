@@ -19,7 +19,7 @@ const authStore = useAuthStore()
 const notificationsStore = useNotificationsStore()
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const KNOWN_ERROR_CODES = ['unknownEmail', 'invalidPassword', 'accountSuspended']
+const KNOWN_ERROR_CODES = ['invalidCredentials', 'unknownEmail', 'invalidPassword', 'accountSuspended']
 
 const email = ref('')
 const password = ref('')
@@ -30,6 +30,12 @@ const fieldErrors = ref({ email: '', password: '' })
 // Real backend accounts don't include the mock's fixture users — advertising
 // credentials that don't work would be dishonest, so the demo-fill panel only
 // shows in mock mode (Part 13).
+// Switching between login and register keeps where the visitor was heading.
+const withRedirect = (path) =>
+  typeof route.query.redirect === 'string' && isSafeInternalRedirect(route.query.redirect)
+    ? { path, query: { redirect: route.query.redirect } }
+    : path
+
 const isApiMode = import.meta.env.VITE_DATA_SOURCE === 'api'
 
 function validate() {
@@ -150,7 +156,7 @@ async function handleSubmit() {
 
       <p class="text-body-2 text-center mt-4 mb-0">
         {{ t('auth.login.noAccount') }}
-        <RouterLink :to="ROUTES.REGISTER" class="font-weight-bold">{{ t('auth.login.registerLink') }}</RouterLink>
+        <RouterLink :to="withRedirect(ROUTES.REGISTER)" class="font-weight-bold">{{ t('auth.login.registerLink') }}</RouterLink>
       </p>
 
       <p class="text-body-2 text-center mt-2 mb-0">

@@ -10,6 +10,7 @@ import { useAuthStore } from '@/features/auth/stores/auth.store'
 import { useParticipationStore } from '@/features/participation/stores/participation.store'
 import { useNotificationsStore } from '@/stores/notifications.store'
 import { participationErrorKey } from '@/features/participation/utils/participationErrors'
+import { celebrate } from '@/utils/celebrate'
 import { ROLES } from '@/constants/roles'
 
 const props = defineProps({
@@ -75,6 +76,7 @@ async function quickJoin() {
   try {
     await participationStore.join(props.action.id)
     notificationsStore.notify(t('participation.notifications.joinSuccess'), { type: 'success' })
+    celebrate()
     emit('joined')
   } catch (err) {
     notificationsStore.notify(t(participationErrorKey(err.message)), { type: 'error' })

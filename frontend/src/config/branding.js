@@ -7,53 +7,42 @@
  * component styled with `rgb(var(--v-theme-…))` works in both themes.
  */
 const shared = {
-  categoryHealth: '#E11D74',
-  categoryEnvironment: '#10B981',
-  categorySocial: '#6366F1',
-  categoryAnimals: '#F59E0B',
-  categoryEmergency: '#EF4444'
+  categoryHealth: '#D64673',
+  categoryEnvironment: '#2E9A6A',
+  categorySocial: '#4A7FB5',
+  categoryAnimals: '#E8942A',
+  categoryEmergency: '#D63D2B'
+}
+
+/**
+ * "Warm", refreshed: the same terracotta / green / sunlight family, but brighter
+ * and cleaner — a luminous persimmon, a fresh leaf green, golden sun on a light
+ * warm-white canvas, with deep warm ink for text. `deep1..3` feed the dark
+ * "sunset" gradient used by footer / call-to-action panels.
+ */
+const palette = {
+  light: {
+    primary: '#DB5233', secondary: '#2C8F63', accent: '#FFB62E',
+    success: '#238A58', info: '#2F7FB3', warning: '#D18A0E', error: '#C7352A',
+    background: '#FFFAF4', surface: '#FFFFFF', surfaceVariant: '#FFEEDF', surfaceOperational: '#FBF3EA',
+    textPrimary: '#2A1B17', textSecondary: '#6A564D', border: '#F2E3D3',
+    deep1: '#3A1A12', deep2: '#8A3320', deep3: '#E2603A',
+    ...shared
+  },
+  dark: {
+    primary: '#FF8A6A', secondary: '#6FD6A1', accent: '#FFC857',
+    success: '#6FD6A1', info: '#86BFE6', warning: '#FFC857', error: '#FF9A8D',
+    background: '#171110', surface: '#221916', surfaceVariant: '#2D211D', surfaceOperational: '#1C1513',
+    textPrimary: '#FBEFE6', textSecondary: '#C2AEA2', border: '#3B2C26',
+    deep1: '#260F09', deep2: '#5A2314', deep3: '#B24A2A',
+    ...shared, categorySocial: '#86AEDB'
+  }
 }
 
 export const branding = {
   appName: 'OneHelp',
   logoPath: '/branding/logo.svg',
-  themes: {
-    light: {
-      primary: '#4F46E5',
-      secondary: '#F43F5E',
-      accent: '#F59E0B',
-      success: '#059669',
-      info: '#0284C7',
-      warning: '#D97706',
-      error: '#DC2626',
-      background: '#F6F7FB',
-      surface: '#FFFFFF',
-      surfaceVariant: '#EEF0FF',
-      surfaceOperational: '#F1F3F9',
-      textPrimary: '#0F1226',
-      textSecondary: '#5A6078',
-      border: '#E3E6EF',
-      ...shared
-    },
-    dark: {
-      primary: '#8B87FF',
-      secondary: '#FB7185',
-      accent: '#FBBF24',
-      success: '#34D399',
-      info: '#38BDF8',
-      warning: '#FBBF24',
-      error: '#F87171',
-      background: '#0B0D1A',
-      surface: '#14172A',
-      surfaceVariant: '#1B1F38',
-      surfaceOperational: '#10132A',
-      textPrimary: '#EEF0FF',
-      textSecondary: '#A3A9C6',
-      border: '#272B47',
-      ...shared,
-      categorySocial: '#818CF8'
-    }
-  },
+  themes: palette,
   // Mirrors the mobile-first breakpoints from the project guidelines.
   breakpoints: {
     mobile: 320,

@@ -59,7 +59,7 @@ export default {
     cancel: 'Πίσω'
   },
   notifications: {
-    joinSuccess: 'Η συμμετοχή σου καταχωρήθηκε με επιτυχία.',
+    joinSuccess: 'Ευχαριστούμε! Συμμετέχεις — κάποιος θα νιώσει τη διαφορά.',
     cancelSuccess: 'Η συμμετοχή σου ακυρώθηκε.'
   },
   errors: {

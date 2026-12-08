@@ -1,6 +1,6 @@
 <script setup>
-import BrandLogo from '@/components/common/BrandLogo.vue'
-import SignalIllustration from '@/components/common/SignalIllustration.vue'
+import OHLogo from '@/components/common/OHLogo.vue'
+import WarmScene from '@/components/common/WarmScene.vue'
 
 /**
  * The branded left-hand panel shared by Login and Register on tablet+
@@ -30,14 +30,14 @@ defineProps({
     <div class="oh-auth-panel__glow" aria-hidden="true" />
 
     <template v-if="!compact">
-      <BrandLogo variant="monochrome" :size="26" class="oh-auth-panel__logo oh-reveal" />
-      <SignalIllustration tone="dark" class="oh-auth-panel__illustration oh-reveal mt-8" />
+      <OHLogo variant="monochrome" :size="26" class="oh-auth-panel__logo oh-reveal" />
+      <WarmScene class="oh-auth-panel__illustration oh-reveal mt-8" />
       <h2 class="oh-headline font-weight-bold text-white mt-6 mb-2 oh-reveal oh-reveal--delay-1">{{ title }}</h2>
       <p class="text-body-1 oh-auth-panel__message oh-reveal oh-reveal--delay-2">{{ message }}</p>
     </template>
 
     <template v-else>
-      <BrandLogo variant="monochrome" :size="28" class="oh-auth-panel__compact-logo" />
+      <OHLogo variant="monochrome" :size="28" class="oh-auth-panel__compact-logo" />
       <span class="text-body-2 oh-auth-panel__compact-message">{{ title }}</span>
     </template>
   </div>

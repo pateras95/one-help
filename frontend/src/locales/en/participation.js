@@ -59,7 +59,7 @@ export default {
     cancel: 'Back'
   },
   notifications: {
-    joinSuccess: 'You have successfully joined this action.',
+    joinSuccess: 'Thank you! You’re in — someone will feel the difference.',
     cancelSuccess: 'Your participation has been cancelled.'
   },
   errors: {

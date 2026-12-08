@@ -3,10 +3,9 @@ import { computed } from 'vue'
 import { branding } from '@/config/branding'
 
 /**
- * The OneHelp "Signal" mark: two asymmetric wing-like forms leaning
- * toward a shared center, with a small spark between their tips — one
- * person's help reaching the next. Deliberately not a heart, not
- * literal hands, not a medical cross, not petals, not network nodes.
+ * The OneHelp mark: a person whose body is a heart — one head, two halves
+ * (you + someone else) joined at a single point. Reads immediately as
+ * "a caring human", not as an animal, leaf or abstract shape.
  *
  * variant:
  * - 'primary'     mark + wordmark, stacked — hero/auth-page usage
@@ -54,22 +53,15 @@ const isMonochrome = computed(() => props.variant === 'monochrome')
       :aria-label="showWordmark ? undefined : branding.appName"
     >
       <path
-        class="oh-brand-logo__trail"
-        d="M -46,40 Q 0,58 46,40"
-        fill="none"
-      />
-      <path
         class="oh-brand-logo__wing oh-brand-logo__wing--1"
-        d="M0,-2 C -17,-15 -17,-41 0,-49 C 17,-41 17,-15 0,-2 Z"
-        transform="translate(-30,25) rotate(25)"
+        d="M-1.5 52C-30 33-50 12-50-8c0-15 11-26 25-26 11 0 19 6 23.5 15Z"
       />
       <path
         class="oh-brand-logo__wing oh-brand-logo__wing--2"
-        d="M0,-2 C -17,-15 -17,-41 0,-49 C 17,-41 17,-15 0,-2 Z"
-        transform="translate(30,25) rotate(-25)"
+        d="M1.5 52C30 33 50 12 50-8c0-15-11-26-25-26-11 0-19 6-23.5 15Z"
       />
       <g class="oh-brand-logo__spark-track">
-        <circle class="oh-brand-logo__spark" cx="0" cy="-18" r="7" />
+        <circle class="oh-brand-logo__spark" cx="0" cy="-42" r="11" />
       </g>
     </svg>
 
@@ -101,14 +93,6 @@ const isMonochrome = computed(() => props.variant === 'monochrome')
 .oh-brand-logo__wing--1 { fill: rgb(var(--v-theme-primary)); }
 .oh-brand-logo__wing--2 { fill: rgb(var(--v-theme-secondary)); }
 
-.oh-brand-logo__trail {
-  stroke: rgb(var(--v-theme-primary));
-  stroke-width: 2;
-  stroke-dasharray: 3 6;
-  stroke-linecap: round;
-  opacity: 0.22;
-}
-
 .oh-brand-logo__spark {
   fill: rgb(var(--v-theme-accent));
 }
@@ -122,9 +106,8 @@ const isMonochrome = computed(() => props.variant === 'monochrome')
   fill: currentColor;
 }
 .oh-brand-logo__mark--mono .oh-brand-logo__wing--1 { opacity: 1; }
-.oh-brand-logo__mark--mono .oh-brand-logo__wing--2 { opacity: 0.72; }
-.oh-brand-logo__mark--mono .oh-brand-logo__spark { opacity: 0.55; }
-.oh-brand-logo__mark--mono .oh-brand-logo__trail { stroke: currentColor; opacity: 0.18; }
+.oh-brand-logo__mark--mono .oh-brand-logo__wing--2 { opacity: 0.78; }
+.oh-brand-logo__mark--mono .oh-brand-logo__spark { opacity: 1; }
 
 .oh-brand-logo__wordmark {
   font-weight: 800;
@@ -145,15 +128,15 @@ const isMonochrome = computed(() => props.variant === 'monochrome')
   font-size: 1.6rem;
 }
 
-/* The handoff: the spark travels between the two wing tips in a loop —
-   used only when `animated` (LoadingState), never a passive page-load pulse. */
+/* Loading: the head gently bobs, like a heartbeat — used only when `animated`
+   (LoadingState), never a passive page-load pulse. */
 .oh-brand-logo--animated .oh-brand-logo__spark-track {
-  animation: oh-logo-handoff 1.6s ease-in-out infinite;
+  animation: oh-logo-bob 1.2s ease-in-out infinite;
 }
 
-@keyframes oh-logo-handoff {
-  0%, 100% { transform: translateX(-13px) translateY(2px); }
-  50% { transform: translateX(13px) translateY(2px); }
+@keyframes oh-logo-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

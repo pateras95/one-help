@@ -18,9 +18,9 @@ function buildTheme(name, dark) {
       ...colors,
       'on-background': colors.textPrimary,
       'on-surface': colors.textPrimary,
-      'on-primary': dark ? '#0B0D1A' : '#FFFFFF',
-      'on-secondary': dark ? '#0B0D1A' : '#FFFFFF',
-      'on-accent': '#0F1226'
+      'on-primary': dark ? '#2B1209' : '#FFFFFF',
+      'on-secondary': dark ? '#0F2418' : '#FFFFFF',
+      'on-accent': '#2B1B06'
     }
   }
 }

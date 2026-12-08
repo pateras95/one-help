@@ -180,6 +180,7 @@ const headline = computed(() => {
 
     <!-- Organizer journey -->
     <OHSection
+      id="organizers"
       center
       :eyebrow="t('pages.about.organizerJourney.eyebrow')"
       :title="t('pages.about.organizerJourney.title')"
@@ -362,7 +363,7 @@ const headline = computed(() => {
   width: 55%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.4), transparent 70%);
+  background: radial-gradient(circle, rgba(var(--v-theme-accent), 0.45), transparent 70%);
   z-index: -1;
 }
 .oh-qr-band__head { max-width: 60ch; margin-bottom: var(--oh-space-md); }
@@ -398,7 +399,7 @@ const headline = computed(() => {
   place-items: center;
   font-size: 0.75rem;
   font-weight: 800;
-  color: #312e81;
+  color: rgb(var(--v-theme-deep2));
   background: #fff;
 }
 
@@ -485,12 +486,12 @@ const headline = computed(() => {
   width: 55%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(244, 63, 94, 0.45), transparent 70%);
+  background: radial-gradient(circle, rgba(var(--v-theme-accent), 0.5), transparent 70%);
   z-index: -1;
 }
 .oh-cta-panel__dots { position: absolute; inset: 0; z-index: -1; opacity: 0.5; }
 .oh-cta-panel__text { max-width: 52ch; }
 .oh-cta-panel__message { color: rgba(255, 255, 255, 0.82); }
-.oh-cta-panel__button { color: #312e81 !important; }
+.oh-cta-panel__button { color: rgb(var(--v-theme-deep2)) !important; }
 .oh-cta-panel__secondary { color: #fff !important; border-color: rgba(255, 255, 255, 0.5) !important; }
 </style>
