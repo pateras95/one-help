@@ -1,5 +1,9 @@
 # Δωρεάν παραγωγική εγκατάσταση — Cloudflare Pages + Render + TiDB Cloud
 
+> **Η εγκατάσταση έχει ήδη γίνει.** Για το τι τρέχει πού, τα URL, πού είναι τα secrets και
+> πώς αλλάζει κάτι, δες [`production-infrastructure.md`](production-infrastructure.md).
+> Αυτό το αρχείο είναι ο οδηγός για να στηθεί από το μηδέν (π.χ. σε νέο λογαριασμό).
+
 Στόχος: το OneHelp live, χωρίς κόστος, χωρίς δικό σου domain.
 
 ```
@@ -49,7 +53,7 @@ export JWT_SECRET="$(openssl rand -base64 48)" CORS_ALLOWED_ORIGINS=http://local
 
 ## Βήμα 2 — Backend (Render)
 1. Ανέβασε το repo στο GitHub.
-2. Render → **New → Blueprint** → διάλεξε το repo (διαβάζει το `render.yaml`).
+2. Render → **+ New → Blueprint** → διάλεξε το repo και branch `main` (διαβάζει το `render.yaml`).
 3. Συμπλήρωσε τα secrets: `SPRING_DATASOURCE_URL`, `DB_USERNAME`, `DB_PASSWORD`,
    `CORS_ALLOWED_ORIGINS` (= `https://<όνομα>.pages.dev`, το βάζεις μετά το Βήμα 3).
    Το `JWT_SECRET` παράγεται αυτόματα.
@@ -59,7 +63,9 @@ export JWT_SECRET="$(openssl rand -base64 48)" CORS_ALLOWED_ORIGINS=http://local
 1. Cloudflare → **Workers & Pages → Create → Pages → Connect to Git** (το ίδιο repo).
 2. Ρυθμίσεις build: Root directory `frontend` · Build command `npm ci && npm run build`
    · Output `dist` · Environment variable `NODE_VERSION=22`.
-3. **Environment variables → Production:** `BACKEND_URL` = `https://<service>.onrender.com`.
+3. **Settings → Variables and secrets → Production:** `BACKEND_URL` = `https://<service>.onrender.com`
+   (το πραγματικό URL, όχι placeholder, χωρίς `/` στο τέλος). **Ισχύει μόνο από το επόμενο
+   deployment** — τρέξε ξανά το `deploy-frontend`.
 4. Deploy → άνοιξε `https://<όνομα>.pages.dev`.
 5. Γύρνα στη Render και βάλε `CORS_ALLOWED_ORIGINS=https://<όνομα>.pages.dev`.
 
@@ -118,3 +124,14 @@ Repo → Settings → Secrets and variables → Actions:
 
 ## Ροή εργασίας
 `feature branch → Pull Request (τρέχει το ci) → merge → Render deploy (αν πράσινο) + Cloudflare deploy`.
+
+## Γνωστά προβλήματα που λύθηκαν στο στήσιμο (για να μην ξαναχαθεί χρόνος)
+- **`Driver … claims to not accept jdbcUrl`** — το secret του JDBC URL είχε αλλαγή γραμμής.
+  Γράφεις κάθε secret σε μία γραμμή, χωρίς Enter στο τέλος.
+- **Render build: `tar: This does not look like a tar archive` / `Failed to unpack
+  downloaded Maven distribution`** — το `mvnw` χρειάζεται `unzip`, που δεν υπάρχει στην
+  εικόνα `eclipse-temurin`. Το `backend/Dockerfile` χτίζει με `maven:3.9-eclipse-temurin-21`.
+- **Στην εγγραφή `BACKEND_URL is not configured`** — δεν είχε μπει η μεταβλητή στο
+  Cloudflare ή δεν έγινε redeploy μετά.
+- **Το `BACKEND_URL` στο GitHub και στο Cloudflare είναι δύο διαφορετικά πράγματα:** το
+  GitHub secret το διαβάζει μόνο το `keepalive`, ενώ το proxy διαβάζει αυτό του Cloudflare.

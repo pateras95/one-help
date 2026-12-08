@@ -1,47 +1,14 @@
-# OneHelp Frontend — Claude Code Instructions
+# OneHelp — Claude Code Instructions
 
 ## Project overview
 
-OneHelp is a responsive web application that connects volunteers with verified social, environmental, health and emergency-support actions.
+OneHelp is a responsive web application that connects volunteers with verified social, environmental, health and emergency-support actions. This repository holds the whole product: `frontend/` (Vue), `backend/` (Spring Boot), `docs/`. Most of the rules below were written for the frontend; backend conventions live in `backend/README.md` and `docs/backend-architecture/`.
 
-A Spring Boot backend now exists (`backend/`) and the **authentication, Users &
-Roles, Organizations & Organizer Applications, Actions, and Participation domains
-are live**: the frontend's login/register/logout/session-restoration, the admin
-user directory (list/search/filter/details/edit/suspend/reactivate), the volunteer
-organizer-application flow (submit/edit-pending/resubmit), the organizer's own
-organization (view/edit/self-demote), admin organization review
-(list/search/filter/details/edit/approve/reject/suspend/restore/demote), public action
-discovery (list/details/map), the organizer's own actions
-(list/create/edit/lifecycle), admin action moderation
-(list/edit/approve/reject/hide/restore/lifecycle), volunteer participation
-(join/cancel/My Actions), and organizer participant visibility all call the real API
-(`http://localhost:8080/api/v1/{auth,users,admin/users,organizer-applications,
-organizations,admin/organizations,actions,organizer/actions,admin/actions,
-participations,organizer/actions/{id}/participants}/**`) rather than mocks — see
-`docs/backend-discovery/api-authentication.md`,
-`docs/backend-discovery/api-users-and-roles.md`,
-`docs/backend-discovery/api-organizations.md`,
-`docs/backend-discovery/api-actions.md`, and
-`docs/backend-discovery/api-participation.md` for the contracts. There is still no
-generic role-change endpoint anywhere: a volunteer becomes an organizer only through
-the real application-approval workflow, and an organizer only ever reverts to a
-volunteer through the real, transactional demotion operation (self-service or
-administrator-triggered) — never a direct role edit; that same demotion now also
-deletes the organizer's real actions and their dependent real participations, and
-returns the real `actionsRemoved` count. A real `registeredCount`/`FULL` status is
-computed everywhere from real confirmed participations — no client-side count
-overlay remains anywhere in the Actions/Participation UI. Attendance & QR check-in
-are also now live against the real backend (`POST /attendance/check-in/qr`,
-`POST /attendance/check-in/manual`, `POST /attendance/{id}/check-out`,
-`GET/POST /organizer/actions/{id}/qr-token`, `POST /attendance/validate-token`,
-`GET /attendance/me` — see `docs/backend-discovery/api-attendance-and-qr.md` for the
-contracts); the organizer demotion cascade now also deletes the organizer's real
-attendance records and QR sessions for their own actions. Every other domain
-(reports, admin activity) remains frontend-only and must keep using local mock data
-and mock service modules until that domain's own backend phase ships
-(`docs/backend-architecture/local-development-and-integration.md` § Incremental
-implementation order). Do not implement backend code for those domains from the
-frontend side of this repository.
+**Current state: every domain is live on the real backend** — authentication, users & roles, organizations & organizer applications, actions, participation, attendance & QR check-in, reports, admin activity and notifications. The frontend calls the real API (`/api/v1/**`); there is no mock data layer left except an optional local-mock fallback for authentication (`VITE_DATA_SOURCE=mock`). The contracts are in `docs/backend-discovery/api-*.md`; the product-level overview is in `README.md` / `README.el.md`.
+
+Roles: **Volunteer, Organizer, Administrator** only. There is **no Moderator role** (permanently out of scope, ADR-18 in `docs/backend-architecture/architecture-decisions.md`). There is no generic role-change endpoint: a volunteer becomes an organizer only through the approved-application workflow, and an organizer reverts to a volunteer only through the transactional demotion operation (`OrganizerDemotionService.demote()`) — never a direct role edit.
+
+**The product is deployed** (Cloudflare Pages + Render + TiDB Cloud, free tiers). Before changing anything that touches deployment, environment variables, the Dockerfile, CI, migrations or the database, read [Production & deployment](#production--deployment) below and `docs/production-infrastructure.md`.
 
 ## Permanently excluded features
 
@@ -97,12 +64,13 @@ Use:
 * Vue 3
 * JavaScript
 * Vite
-* Vuetify 3
+* Vuetify 4
 * Pinia
 * Vue Router
 * Composition API
 * `<script setup>`
 * Axios
+* Vue I18n
 * Vitest
 * ESLint
 * Prettier
@@ -332,47 +300,15 @@ Do not place every value inside a Pinia store.
 
 ## Data layer
 
-Do not connect to real APIs during this phase.
+Data comes from the real backend through service modules (`features/*/services/*.service.js`) built on the shared `httpClient` (`services/http.js`). Keep the layering: views → stores/composables → services → `httpClient`. Do not call Axios from components, and do not add mock data or localStorage fallbacks for domains that are already on the real backend (only authentication keeps an optional mock mode, selected by `VITE_DATA_SOURCE=mock`).
 
-Use:
-
-* local mock data
-* asynchronous mock services
-* centralized service abstractions
-* realistic loading delays where useful
-* consistent success and error responses
-
-Mock services must be easy to replace with Axios services later.
-
-Example structure:
-
-```text
-src/features/actions/
-├── mocks/
-│   └── actions.mock.js
-├── services/
-│   └── actions.service.js
-└── stores/
-    └── actions.store.js
-```
-
-Do not import mock data directly into views.
-
-Views should request data through services or stores.
-
-## Axios
-
-The shared `httpClient` (`services/http.js`) now calls the real backend for
-authentication (`withCredentials: true`, a bearer-token request interceptor, and a
-silent-refresh response interceptor — see `services/authSession.js` and
-`features/auth/services/auth.service.js`). Every other domain's service still calls
-its own mock unconditionally until that domain's own backend phase ships — do not
-route another domain's service through `httpClient` yet.
-
-Keep the base URL configurable:
+The base URL is configurable and differs per environment:
 
 ```env
+# local dev (.env.local)
 VITE_API_BASE_URL=http://localhost:8080/api/v1
+# production build (.env.production) — same-origin, proxied to the backend
+VITE_API_BASE_URL=/api/v1
 ```
 
 Maintain an `.env.example` file.
@@ -387,30 +323,9 @@ Never commit:
 
 ## Authentication
 
-Authentication is live against the real backend (`VITE_DATA_SOURCE=api`, the default
-in `.env.local`) — the access token lives only in memory (`services/authSession.js`),
-never localStorage/sessionStorage/IndexedDB/a frontend-created cookie; the refresh
-token is an HttpOnly cookie the frontend never reads. Setting `VITE_DATA_SOURCE=mock`
-falls back to the original local-mock behavior for auth specifically (session does not
-survive a page reload in that mode — there is no cookie to restore from).
+Authentication is live against the real backend — the access token lives only in memory (`services/authSession.js`), never localStorage/sessionStorage/IndexedDB/a frontend-created cookie; the refresh token is an HttpOnly cookie the frontend never reads. `httpClient` uses `withCredentials: true`, a bearer-token request interceptor and a silent-refresh response interceptor (see `features/auth/services/auth.service.js`). Setting `VITE_DATA_SOURCE=mock` falls back to local mock auth (the session then does not survive a reload).
 
-Prepare the architecture for these roles:
-
-* Visitor
-* Volunteer
-* Organizer
-* Moderator
-* Administrator
-
-Mock authentication should be isolated inside:
-
-* an authentication service
-* an authentication store
-* router guards
-
-Do not implement mock authentication logic directly inside UI components.
-
-Frontend route guards are for user experience only and must not be described as real security.
+Roles: Visitor (not signed in), Volunteer, Organizer, Administrator. Authorization is enforced by the backend; frontend route guards are for user experience only and must not be described as real security.
 
 ## Routing
 
@@ -481,7 +396,7 @@ Do not communicate meaning through color alone.
 
 ## Styling and branding
 
-Use Vuetify 3 as the main UI framework.
+Use Vuetify 4 as the main UI framework.
 
 Keep brand colors inside the central Vuetify theme configuration.
 
@@ -503,15 +418,9 @@ Avoid:
 * hard-coded colors in many components
 * inconsistent spacing
 
-## Internationalization preparation
+## Internationalization
 
-The initial application language is Greek.
-
-Do not duplicate the same user-facing strings across many components.
-
-Keep important text centralized where practical so an internationalization library can be added later.
-
-Do not add an i18n dependency until explicitly requested.
+The UI is bilingual (Greek is the primary language) using Vue I18n. Do not hard-code user-facing strings in components; add them to the locale files for both languages.
 
 ## Error handling
 
@@ -692,24 +601,33 @@ Rules:
 * Reports must be committed only when the user later explicitly requests a Git commit.
 * Creating the report file itself is part of completing each feature, not an optional extra step.
 
-## Current objective
+## Production & deployment
 
-The immediate objective is to create the OneHelp frontend foundation:
+Live setup (free tiers, no custom domain) — full details, URLs, where each secret lives and troubleshooting are in **`docs/production-infrastructure.md`**; from-scratch setup is in `docs/deployment-free-tier.md`.
 
-* clean feature-oriented architecture
-* Vuetify theme configuration
-* global styles
-* router structure
-* public layout
-* authentication layout
-* application layout
-* responsive navigation
-* placeholder views
-* reusable loading state
-* reusable empty state
-* reusable error state
-* mock service architecture
+| Part | Where |
+|---|---|
+| Frontend | Cloudflare Pages, project `onehelp` → https://onehelp-1wo.pages.dev (deployed by the `deploy-frontend` GitHub Action) |
+| Backend | Render, service `onehelp-backend` (Free, Docker, built from `backend/Dockerfile`, auto-deploys `main` after CI) → https://onehelp-backend.onrender.com |
+| Database | TiDB Cloud Starter, cluster `onehelp` (Frankfurt), database `onehelp`; schema managed by Flyway on backend start-up |
+| CI / automation | GitHub Actions in `.github/workflows/` (`ci`, `deploy-frontend`, `db-preflight`, `keepalive`) |
 
-Do not implement all OneHelp features in one task.
+Rules:
 
-Work in small, reviewable phases.
+* The browser talks only to the Pages domain; `/api/*` is proxied to Render by `frontend/functions/api/[[path]].js`. Keep it that way — the refresh cookie is `SameSite=Strict` and must stay first-party.
+* Secrets and environment values live only in the Render, Cloudflare and GitHub dashboards. Never commit them or paste them into docs or chat.
+* The backend must run on a 512 MB instance: keep `application-prod.yml` / the Dockerfile `JAVA_TOOL_OPTIONS` sized for it, and keep the Hikari pool small.
+* The Dockerfile builds with a `maven:` image, not `./mvnw` — `mvnw` needs `unzip`, which the `eclipse-temurin` image lacks.
+* TiDB is MySQL-*compatible*, not MySQL. Run the `db-preflight` workflow before merging new Flyway migrations, and never edit an applied migration — add a new one.
+* Changing a Cloudflare Pages variable only takes effect after a new `deploy-frontend` run.
+* If you change production setup (hosting, env vars, workflows, URLs), update `docs/production-infrastructure.md` and the "Production deployment" section of `README.md` **and** `README.el.md` in the same change.
+
+## Documentation upkeep
+
+* `README.md` and `README.el.md` (and every other paired README) are kept in sync — change both together.
+* Production facts belong in `docs/production-infrastructure.md`; do not scatter them across other files.
+* Reports in `docs/reports/` are historical and not edited retroactively.
+
+## Working style
+
+Work in small, reviewable phases and do not mix unrelated changes in one task.

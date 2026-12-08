@@ -51,6 +51,20 @@ flowchart TD
 The frontend never talks to MySQL directly — every read and write goes through the
 backend's REST API. The backend is the only thing that ever touches the database.
 
+The diagram above is the **local development** setup. The live (production) setup runs
+on free tiers and looks like this:
+
+```mermaid
+flowchart LR
+    Browser["Browser"] --> Pages["Cloudflare Pages<br/>static Vue app + /api proxy"]
+    Pages -->|"/api/*"| Render["Render (Docker)<br/>Spring Boot backend"]
+    Render -->|"JDBC + TLS"| TiDB[("TiDB Cloud<br/>MySQL-compatible")]
+    GitHub["GitHub<br/>repo + Actions"] -.->|"deploys"| Pages
+    GitHub -.->|"auto-deploys main"| Render
+```
+
+See [Production deployment](#production-deployment) below.
+
 ## How the core domains relate
 
 ```mermaid
@@ -78,15 +92,19 @@ erDiagram
 
 ```text
 one-help/
-├── frontend/    Vue 3 + Vuetify 4 web application
-├── backend/     Spring Boot 3 + MySQL + Flyway REST API
-└── docs/        Architecture decisions, per-domain API contracts, and a dated
-                 report for every completed phase of work
+├── frontend/      Vue 3 + Vuetify 4 web application
+│   └── functions/   Cloudflare Pages Function: the /api proxy used in production
+├── backend/       Spring Boot 3 + MySQL + Flyway REST API (+ Dockerfile for production)
+├── docs/          Architecture decisions, API contracts, production guides, and a
+│                  dated report for every completed phase of work
+├── .github/workflows/   CI and deployment pipelines
+├── render.yaml    Render blueprint (backend hosting)
+└── compose.yml    Optional local MySQL (development only)
 ```
 
-There is no `deployment/` folder and no Docker requirement for running the
-application itself — see `backend/README_LOCAL.md` for exactly what Docker is (and
-isn't) used for locally.
+Docker is **not** needed to run the application locally — see
+`backend/README_LOCAL.md`. In production the backend ships as a Docker image
+(`backend/Dockerfile`), built by Render.
 
 ## Implementation status
 
@@ -114,7 +132,8 @@ for each domain's exact API contract.
 | Frontend | Vue 3, Vuetify 4, Pinia, Vue Router, Vue I18n, Axios, Vite — plain JavaScript, **no TypeScript** |
 | Backend | Java 21, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security, Bean Validation, JWT (jjwt), MapStruct, Lombok |
 | Database | MySQL 8, schema managed exclusively by Flyway |
-| Local infrastructure | Maven Wrapper (no separate Maven install needed); Docker is optional and only ever used to run MySQL locally, never the application itself |
+| Local infrastructure | Maven Wrapper (no separate Maven install needed); Docker is optional and only used to run MySQL locally |
+| Production hosting | Cloudflare Pages (frontend), Render Free (backend, Docker), TiDB Cloud Starter (database), GitHub Actions (CI/CD) |
 
 See `frontend/README.md` and `backend/README.md` for the full picture, including
 what each piece is actually used for.
@@ -127,7 +146,41 @@ environment variables, running everything together, troubleshooting) lives in
 `backend/README.md` cover the frontend and backend individually in more depth once
 you're up and running.
 
+## Production deployment
+
+OneHelp is deployed on free tiers, with no custom domain:
+
+| Part | Where | Address |
+|---|---|---|
+| Frontend | Cloudflare Pages (project `onehelp`) | https://onehelp-1wo.pages.dev |
+| Backend | Render (service `onehelp-backend`, Docker) | https://onehelp-backend.onrender.com |
+| Database | TiDB Cloud Starter (cluster `onehelp`, Frankfurt) | — (private, credentials in Render) |
+
+- The browser only talks to the Pages domain; `/api/*` is proxied to Render, so login
+  cookies stay first-party.
+- Secrets live only in the Render, Cloudflare and GitHub dashboards — never in the repo.
+- The free Render instance sleeps after 15 minutes without traffic; a scheduled GitHub
+  workflow (`keepalive`) pings it.
+
+**Everything you need to find or change in production — what runs where, which
+variable is set in which dashboard, troubleshooting — is in
+[`docs/production-infrastructure.md`](docs/production-infrastructure.md).** The
+from-scratch setup walkthrough is in
+[`docs/deployment-free-tier.md`](docs/deployment-free-tier.md).
+
+## Making changes
+
+1. Create a branch, make the change, run the checks locally
+   (`cd frontend && npm run lint && npm run build`; `cd backend && ./mvnw verify`).
+2. Open a Pull Request into `main` — the `ci` workflow runs the same checks.
+3. Merge. The frontend is redeployed to Cloudflare by GitHub Actions and the backend by
+   Render. New database migrations are applied by Flyway on backend start-up (run the
+   manual `db-preflight` workflow first to check them against TiDB).
+
 ## Documentation map
+
+- `docs/production-infrastructure.md` — what runs where in production, and how to change it
+- `docs/deployment-free-tier.md` — step-by-step production setup from scratch
 
 - `backend/README_LOCAL.md` — the complete local setup guide (start here)
 - `frontend/README.md` — frontend architecture and conventions
