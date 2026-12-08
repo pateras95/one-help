@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
-import OHSection from '@/components/common/OHSection.vue'
 import OHCard from '@/components/common/OHCard.vue'
 import OHButton from '@/components/common/OHButton.vue'
 import { ROUTES } from '@/constants/routes'
@@ -77,56 +76,29 @@ function resetForm() {
 
 <template>
   <DefaultLayout>
-    <!-- Hero -->
-    <section class="oh-hero oh-surface-wash text-center">
-      <span class="oh-eyebrow mb-4 justify-center">{{ t('pages.contact.hero.eyebrow') }}</span>
-      <h1 class="oh-display font-weight-bold text-textPrimary oh-measure mx-auto">
-        {{ t('pages.contact.hero.headline') }}
-      </h1>
-      <p class="text-body-1 text-textSecondary mt-5 oh-measure mx-auto">
-        {{ t('pages.contact.hero.lead') }}
-      </p>
-    </section>
+    <header class="oh-contact-head">
+      <h1 class="oh-page-title text-textPrimary">{{ t('pages.contact.hero.headline') }}</h1>
+      <p class="oh-contact-head__lead">{{ t('pages.contact.hero.lead') }}</p>
+    </header>
 
-    <!-- Contact methods -->
-    <OHSection
-      variant="tinted"
-      center
-      :eyebrow="t('pages.contact.methods.eyebrow')"
-      :title="t('pages.contact.methods.title')"
-      :subtitle="t('pages.contact.methods.subtitle')"
-    >
-      <div class="oh-contact-methods" role="list">
-        <OHCard
-          v-for="method in contactMethods"
-          :key="method.key"
-          class="pa-5 oh-card-interactive oh-contact-methods__card"
-          role="listitem"
-        >
-          <div class="oh-icon-well" :class="`bg-${method.color}`">
-            <VIcon :icon="method.icon" size="24" color="white" aria-hidden="true" />
+    <div class="oh-contact-layout">
+      <!-- Contact methods -->
+      <aside class="oh-contact-methods" role="list">
+        <OHCard v-for="method in contactMethods" :key="method.key" class="oh-contact-method" role="listitem">
+          <div class="oh-icon-well oh-icon-well--sm2" :class="`bg-${method.color}`">
+            <VIcon :icon="method.icon" size="20" color="white" aria-hidden="true" />
           </div>
-          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">
-            {{ t(`pages.contact.methods.${method.key}.label`) }}
-          </h3>
-          <p class="text-body-1 font-weight-bold mb-1">
-            {{ t(`pages.contact.methods.${method.key}.value`) }}
-          </p>
-          <p class="text-body-2 text-textSecondary mb-0">
-            {{ t(`pages.contact.methods.${method.key}.description`) }}
-          </p>
+          <div class="oh-contact-method__text">
+            <span class="oh-contact-method__label">{{ t(`pages.contact.methods.${method.key}.label`) }}</span>
+            <span class="oh-contact-method__value">{{ t(`pages.contact.methods.${method.key}.value`) }}</span>
+            <span class="oh-contact-method__desc">{{ t(`pages.contact.methods.${method.key}.description`) }}</span>
+          </div>
         </OHCard>
-      </div>
-    </OHSection>
+      </aside>
 
-    <!-- Contact form -->
-    <OHSection
-      center
-      :eyebrow="t('pages.contact.form.eyebrow')"
-      :title="t('pages.contact.form.title')"
-      :subtitle="t('pages.contact.form.subtitle')"
-    >
-      <OHCard class="pa-6 pa-sm-8 oh-contact-form mx-auto">
+      <!-- Contact form -->
+      <section>
+      <OHCard class="pa-5 oh-contact-form">
         <Transition name="oh-fade" mode="out-in">
           <div v-if="submitted" key="success" class="oh-contact-success text-center py-6">
             <div class="oh-icon-well oh-icon-well--xl bg-success mx-auto">
@@ -198,14 +170,13 @@ function resetForm() {
           </form>
         </Transition>
       </OHCard>
-    </OHSection>
+      </section>
+    </div>
 
     <!-- FAQ shortcut -->
     <section class="oh-container">
       <div class="oh-faq-shortcut">
-        <div class="oh-icon-well oh-icon-well--lg bg-white">
-          <VIcon icon="mdi-help-circle-outline" size="30" color="primary" aria-hidden="true" />
-        </div>
+        <VIcon icon="mdi-help-circle-outline" size="28" color="primary" aria-hidden="true" />
         <div class="oh-faq-shortcut__text">
           <h2 class="text-h6 font-weight-bold mb-1">{{ t('pages.contact.faqShortcut.title') }}</h2>
           <p class="text-body-2 oh-faq-shortcut__message mb-0">{{ t('pages.contact.faqShortcut.message') }}</p>
@@ -223,85 +194,37 @@ function resetForm() {
 </template>
 
 <style scoped>
-.oh-hero {
-  padding-block: var(--oh-space-xl) var(--oh-space-2xl);
-}
+.oh-contact-head { margin-bottom: var(--oh-space-md); }
+.oh-contact-head__lead { margin: 4px 0 0; color: rgb(var(--v-theme-textSecondary)); max-width: 70ch; font-size: 0.95rem; }
 
-@media (min-width: 960px) {
-  .oh-hero {
-    padding-block: var(--oh-space-3xl) var(--oh-space-2xl);
-  }
-}
+.oh-contact-layout { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); align-items: start; }
+@media (min-width: 960px) { .oh-contact-layout { grid-template-columns: 340px minmax(0, 1fr); } }
 
-/* ---------- Contact methods ---------- */
+.oh-contact-methods { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-sm); }
+@media (min-width: 600px) and (max-width: 959px) { .oh-contact-methods { grid-template-columns: repeat(2, 1fr); } }
+.oh-contact-method { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; }
+.oh-icon-well--sm2 { width: 40px; height: 40px; }
+.oh-contact-method__text { display: flex; flex-direction: column; min-width: 0; }
+.oh-contact-method__label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: rgb(var(--v-theme-textSecondary)); }
+.oh-contact-method__value { font-weight: 700; overflow-wrap: anywhere; }
+.oh-contact-method__desc { font-size: 0.8rem; color: rgb(var(--v-theme-textSecondary)); }
 
-.oh-contact-methods {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--oh-space-md);
-  text-align: left;
-}
-
-@media (min-width: 600px) {
-  .oh-contact-methods { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (min-width: 960px) {
-  .oh-contact-methods { grid-template-columns: repeat(4, 1fr); }
-}
-
-.oh-contact-methods__card {
-  height: 100%;
-}
-
-/* ---------- Contact form ---------- */
-
-.oh-contact-form {
-  max-width: 640px;
-}
-
-.oh-fade-enter-active,
-.oh-fade-leave-active {
-  transition: opacity var(--oh-transition-base);
-}
-.oh-fade-enter-from,
-.oh-fade-leave-to {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .oh-fade-enter-active,
-  .oh-fade-leave-active {
-    transition: none;
-  }
-}
-
-/* ---------- FAQ shortcut ---------- */
+.oh-contact-form { max-width: none; }
+.oh-fade-enter-active, .oh-fade-leave-active { transition: opacity var(--oh-transition-base); }
+.oh-fade-enter-from, .oh-fade-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .oh-fade-enter-active, .oh-fade-leave-active { transition: none; } }
 
 .oh-faq-shortcut {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   align-items: center;
-  text-align: center;
   gap: var(--oh-space-md);
   border-radius: var(--oh-radius-lg);
   border: 1px solid rgb(var(--v-theme-border));
   background: rgb(var(--v-theme-surfaceVariant));
-  padding: var(--oh-space-lg);
-  margin-block: var(--oh-space-lg);
+  padding: var(--oh-space-md) var(--oh-space-lg);
+  margin-block: var(--oh-space-md);
 }
-
-.oh-faq-shortcut__message {
-  max-width: 46ch;
-}
-
-@media (min-width: 768px) {
-  .oh-faq-shortcut {
-    flex-direction: row;
-    text-align: left;
-    padding: var(--oh-space-lg) var(--oh-space-xl);
-  }
-  .oh-faq-shortcut__text { flex: 1 1 auto; }
-  .oh-faq-shortcut__action { flex-shrink: 0; }
-}
+.oh-faq-shortcut__text { flex: 1 1 260px; }
+.oh-faq-shortcut__action { flex-shrink: 0; }
 </style>

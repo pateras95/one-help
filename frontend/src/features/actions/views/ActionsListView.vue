@@ -1,22 +1,19 @@
 <script setup>
-import { computed, onMounted, watch } from 'vue'
-import { useDisplay } from 'vuetify'
+import { onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import OHPageHeader from '@/components/common/OHPageHeader.vue'
-import OHCard from '@/components/common/OHCard.vue'
 import OHButton from '@/components/common/OHButton.vue'
 import LoadingState from '@/components/feedback/LoadingState.vue'
 import EmptyState from '@/components/feedback/EmptyState.vue'
 import ErrorState from '@/components/feedback/ErrorState.vue'
 import ActionCard from '@/features/actions/components/ActionCard.vue'
 import { useActionsStore } from '@/features/actions/stores/actions.store'
-import { ACTION_CATEGORIES, isValidCategoryId, getActionCategory } from '@/constants/actionCategories'
+import { ACTION_CATEGORIES, isValidCategoryId } from '@/constants/actionCategories'
 import { ROUTES } from '@/constants/routes'
 
 const { t } = useI18n()
-const { mobile } = useDisplay()
 const route = useRoute()
 const router = useRouter()
 const actionsStore = useActionsStore()
@@ -59,145 +56,85 @@ watch(
   }
 )
 
-// A scannable summary of what's currently narrowing the results —
-// presentational only, each chip removes just its own filter.
-const activeFilterChips = computed(() => {
-  const chips = []
-  if (actionsStore.category) {
-    const category = getActionCategory(actionsStore.category)
-    chips.push({ key: 'category', label: category ? t(category.labelKey) : actionsStore.category, clear: () => actionsStore.setCategory('') })
-  }
-  if (actionsStore.datePreset && actionsStore.datePreset !== 'all') {
-    const option = dateOptions.find((o) => o.value === actionsStore.datePreset)
-    chips.push({ key: 'date', label: option ? t(option.titleKey) : actionsStore.datePreset, clear: () => actionsStore.setDatePreset('all') })
-  }
-  if (actionsStore.search) {
-    chips.push({ key: 'search', label: `"${actionsStore.search}"`, clear: () => actionsStore.setSearch('') })
-  }
-  return chips
-})
 </script>
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('actions.page.title')" :subtitle="t('actions.page.intro')" />
+    <OHPageHeader :title="t('actions.page.title')" :subtitle="t('actions.page.intro')" />
 
-    <OHCard class="oh-discovery pa-4 pa-md-5 mb-6">
+    <div class="oh-toolbar">
       <VTextField
-        class="oh-discovery__search mb-4"
+        class="oh-toolbar__search"
         :model-value="actionsStore.search"
         :label="t('actions.filters.searchLabel')"
         :placeholder="t('actions.filters.searchPlaceholder')"
         prepend-inner-icon="mdi-magnify"
-        variant="outlined"
-        density="comfortable"
+        density="compact"
         clearable
         hide-details
         @update:model-value="actionsStore.setSearch($event ?? '')"
       />
+      <VSelect
+        class="oh-toolbar__select"
+        :model-value="actionsStore.datePreset"
+        :label="t('actions.filters.dateLabel')"
+        prepend-inner-icon="mdi-calendar-outline"
+        :items="dateOptions.map((option) => ({ value: option.value, title: t(option.titleKey) }))"
+        density="compact"
+        hide-details
+        @update:model-value="actionsStore.setDatePreset($event)"
+      />
+      <VSelect
+        class="oh-toolbar__select"
+        :model-value="actionsStore.sort"
+        :label="t('actions.filters.sortLabel')"
+        prepend-inner-icon="mdi-sort"
+        :items="sortOptions.map((option) => ({ value: option.value, title: t(option.titleKey) }))"
+        density="compact"
+        hide-details
+        @update:model-value="actionsStore.setSort($event)"
+      />
+    </div>
 
-      <VExpansionPanels v-if="mobile" variant="accordion">
-        <VExpansionPanel :title="t('actions.filters.openFilters')">
-          <template #text>
-            <div class="d-flex flex-column ga-4">
-              <VSelect
-                :model-value="actionsStore.category"
-                :label="t('actions.filters.categoryLabel')"
-                prepend-inner-icon="mdi-shape-outline"
-                :items="[{ value: '', title: t('actions.filters.categoryAll') }, ...ACTION_CATEGORIES.map((c) => ({ value: c.id, title: t(c.labelKey) }))]"
-                variant="outlined"
-                density="comfortable"
-                hide-details
-                @update:model-value="actionsStore.setCategory($event)"
-              />
-              <VSelect
-                :model-value="actionsStore.datePreset"
-                :label="t('actions.filters.dateLabel')"
-                prepend-inner-icon="mdi-calendar-outline"
-                :items="dateOptions.map((option) => ({ value: option.value, title: t(option.titleKey) }))"
-                variant="outlined"
-                density="comfortable"
-                hide-details
-                @update:model-value="actionsStore.setDatePreset($event)"
-              />
-              <VSelect
-                :model-value="actionsStore.sort"
-                :label="t('actions.filters.sortLabel')"
-                prepend-inner-icon="mdi-sort"
-                :items="sortOptions.map((option) => ({ value: option.value, title: t(option.titleKey) }))"
-                variant="outlined"
-                density="comfortable"
-                hide-details
-                @update:model-value="actionsStore.setSort($event)"
-              />
-            </div>
-          </template>
-        </VExpansionPanel>
-      </VExpansionPanels>
+    <!-- One-click category filter -->
+    <div class="oh-cats" role="group" :aria-label="t('actions.filters.categoryLabel')">
+      <button
+        type="button"
+        class="oh-cat"
+        :class="{ 'oh-cat--active': !actionsStore.category }"
+        :aria-pressed="!actionsStore.category"
+        @click="actionsStore.setCategory('')"
+      >
+        {{ t('actions.filters.categoryAll') }}
+      </button>
+      <button
+        v-for="c in ACTION_CATEGORIES"
+        :key="c.id"
+        type="button"
+        class="oh-cat"
+        :class="{ 'oh-cat--active': actionsStore.category === c.id }"
+        :style="{ '--cat': `var(--v-theme-${c.accent})` }"
+        :aria-pressed="actionsStore.category === c.id"
+        @click="actionsStore.setCategory(actionsStore.category === c.id ? '' : c.id)"
+      >
+        <VIcon :icon="c.icon" size="16" aria-hidden="true" />
+        {{ t(c.labelKey) }}
+      </button>
+    </div>
 
-      <VRow v-else align="center" class="ga-0">
-        <VCol cols="4">
-          <VSelect
-            :model-value="actionsStore.category"
-            :label="t('actions.filters.categoryLabel')"
-            prepend-inner-icon="mdi-shape-outline"
-            :items="[{ value: '', title: t('actions.filters.categoryAll') }, ...ACTION_CATEGORIES.map((c) => ({ value: c.id, title: t(c.labelKey) }))]"
-            variant="outlined"
-            density="comfortable"
-            hide-details
-            @update:model-value="actionsStore.setCategory($event)"
-          />
-        </VCol>
-        <VCol cols="4">
-          <VSelect
-            :model-value="actionsStore.datePreset"
-            :label="t('actions.filters.dateLabel')"
-            prepend-inner-icon="mdi-calendar-outline"
-            :items="dateOptions.map((option) => ({ value: option.value, title: t(option.titleKey) }))"
-            variant="outlined"
-            density="comfortable"
-            hide-details
-            @update:model-value="actionsStore.setDatePreset($event)"
-          />
-        </VCol>
-        <VCol cols="4">
-          <VSelect
-            :model-value="actionsStore.sort"
-            :label="t('actions.filters.sortLabel')"
-            prepend-inner-icon="mdi-sort"
-            :items="sortOptions.map((option) => ({ value: option.value, title: t(option.titleKey) }))"
-            variant="outlined"
-            density="comfortable"
-            hide-details
-            @update:model-value="actionsStore.setSort($event)"
-          />
-        </VCol>
-      </VRow>
-
-      <div v-if="activeFilterChips.length" class="d-flex flex-wrap align-center ga-2 mt-4">
-        <span class="text-caption text-textSecondary font-weight-bold">{{ t('actions.filters.activeFilters') }}</span>
-        <VChip
-          v-for="chip in activeFilterChips"
-          :key="chip.key"
-          size="small"
-          variant="tonal"
-          color="primary"
-          closable
-          @click:close="chip.clear"
-        >
-          {{ chip.label }}
-        </VChip>
-        <OHButton variant="text" size="small" prepend-icon="mdi-filter-remove-outline" @click="actionsStore.resetFilters">
-          {{ t('actions.filters.reset') }}
-        </OHButton>
-      </div>
-    </OHCard>
-
-    <div class="d-flex align-center ga-2 mb-4">
-      <VIcon icon="mdi-hand-heart-outline" size="18" color="secondary" aria-hidden="true" />
-      <p class="text-body-2 text-textSecondary mb-0">
+    <div class="oh-results-bar">
+      <span class="text-body-2 text-textSecondary">
         {{ t('actions.results.count', actionsStore.actions.length, { count: actionsStore.actions.length }) }}
-      </p>
+      </span>
+      <OHButton
+        v-if="actionsStore.hasActiveFilters"
+        variant="text"
+        size="small"
+        prepend-icon="mdi-filter-remove-outline"
+        @click="actionsStore.resetFilters"
+      >
+        {{ t('actions.filters.reset') }}
+      </OHButton>
     </div>
 
     <LoadingState v-if="actionsStore.loading" :label="t('actions.results.loading')" />
@@ -217,13 +154,14 @@ const activeFilterChips = computed(() => {
       :tone="actionsStore.hasActiveFilters ? 'search' : 'neutral'"
     />
 
-    <VRow v-else>
+    <VRow v-else dense>
       <VCol
         v-for="action in actionsStore.actions"
         :key="action.id"
         cols="12"
         sm="6"
-        md="4"
+        lg="4"
+        xl="3"
       >
         <ActionCard :action="action" />
       </VCol>
@@ -232,11 +170,33 @@ const activeFilterChips = computed(() => {
 </template>
 
 <style scoped>
-.oh-discovery {
-  border-radius: var(--oh-radius-lg);
-}
+.oh-toolbar { display: flex; flex-wrap: wrap; gap: var(--oh-space-sm); margin-bottom: var(--oh-space-sm); }
+.oh-toolbar__search { flex: 1 1 260px; }
+.oh-toolbar__select { flex: 0 1 200px; min-width: 150px; }
 
-.oh-discovery__search :deep(.v-field) {
-  font-size: 1rem;
+.oh-cats { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: var(--oh-space-sm); scrollbar-width: none; }
+.oh-cats::-webkit-scrollbar { display: none; }
+.oh-cat {
+  --cat: var(--v-theme-primary);
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--v-theme-border));
+  background: rgb(var(--v-theme-surface));
+  color: rgb(var(--v-theme-textPrimary));
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--oh-transition-fast), border-color var(--oh-transition-fast), color var(--oh-transition-fast);
 }
+.oh-cat .v-icon { color: rgb(var(--cat)); }
+.oh-cat:hover { border-color: rgba(var(--cat), 0.6); }
+.oh-cat--active { background: rgb(var(--cat)); border-color: rgb(var(--cat)); color: #fff; }
+.oh-cat--active .v-icon { color: #fff; }
+
+.oh-results-bar { display: flex; align-items: center; justify-content: space-between; min-height: 32px; margin-bottom: var(--oh-space-xs); }
 </style>

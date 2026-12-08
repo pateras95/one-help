@@ -1,5 +1,7 @@
 package com.onehelp.backend.participation.service.impl;
 
+import com.onehelp.backend.users.repository.UserRepository;
+import com.onehelp.backend.notifications.service.NotificationService;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -43,6 +45,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class ParticipationServiceImplTest {
 
     @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private NotificationService notifications;
+
+    @Mock
     private ParticipationRepository participationRepository;
 
     @Mock
@@ -79,7 +87,9 @@ class ParticipationServiceImplTest {
                 attendanceRepository,
                 actionMapper,
                 participationMapper,
-                attendanceMapper);
+                attendanceMapper,
+                userRepository,
+                notifications);
     }
 
     private Action joinableAction(int capacity) {

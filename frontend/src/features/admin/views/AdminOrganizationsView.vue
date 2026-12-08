@@ -234,7 +234,7 @@ const editSaveLabel = computed(() => t('admin.organizations.editDialog.saveActio
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('admin.organizations.pageTitle')" :subtitle="t('admin.organizations.subtitle')" />
+    <OHPageHeader :title="t('admin.organizations.pageTitle')" :subtitle="t('admin.organizations.subtitle')" />
     <AdminNavTabs />
 
     <div class="d-flex flex-wrap ga-3 mb-2">

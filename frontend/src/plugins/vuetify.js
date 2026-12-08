@@ -2,34 +2,48 @@ import { createVuetify } from 'vuetify'
 import 'vuetify/styles'
 import '@mdi/font/css/materialdesignicons.css'
 import { branding } from '@/config/branding'
+import { THEME_STORAGE_KEY } from '@/constants/theme'
 
 /**
- * OneHelp "Signal" theme, sourced from the central branding config so
- * colors are never hardcoded per component. `on-accent` is set
- * explicitly since amber is light enough that Vuetify's own contrast
- * heuristic would otherwise pick white text on it.
+ * Builds a Vuetify theme from the central branding config. `on-*` colors
+ * are set explicitly so the contrast of text on brand fills is
+ * deliberate rather than left to Vuetify's heuristic (amber, for one,
+ * would otherwise get white text).
  */
-const oneHelpLightTheme = {
-  dark: false,
-  colors: {
-    ...branding.colors,
-    'on-background': branding.colors.textPrimary,
-    'on-surface': branding.colors.textPrimary,
-    'on-accent': branding.colors.textPrimary
+function buildTheme(name, dark) {
+  const colors = branding.themes[name]
+  return {
+    dark,
+    colors: {
+      ...colors,
+      'on-background': colors.textPrimary,
+      'on-surface': colors.textPrimary,
+      'on-primary': dark ? '#2B1209' : '#FFFFFF',
+      'on-secondary': dark ? '#0F2418' : '#FFFFFF',
+      'on-accent': '#2B1B06'
+    }
   }
+}
+
+function initialTheme() {
+  try {
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
+    if (stored === 'light' || stored === 'dark') return stored
+  } catch {
+    // fall through to system preference
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 export const vuetify = createVuetify({
   theme: {
-    defaultTheme: 'oneHelpLight',
+    defaultTheme: initialTheme(),
     themes: {
-      oneHelpLight: oneHelpLightTheme
+      light: buildTheme('light', false),
+      dark: buildTheme('dark', true)
     }
   },
   display: {
-    // Aligns Vuetify's display breakpoints with the project's mobile /
-    // tablet / desktop targets so `useDisplay().mobile` is true below the
-    // tablet breakpoint, matching the mobile-first navigation behavior.
     mobileBreakpoint: 'sm',
     thresholds: {
       xs: 0,
@@ -40,16 +54,14 @@ export const vuetify = createVuetify({
     }
   },
   defaults: {
-    VBtn: {
-      rounded: 'lg'
-    },
-    VCard: {
-      // Flat + a theme-aware border reads as "trustworthy and restrained"
-      // instead of the heavier default elevation shadow. Corner radius
-      // itself is re-tuned globally in main.css (`.rounded-lg` override).
-      rounded: 'lg',
-      variant: 'flat',
-      border: true
-    }
+    VBtn: { rounded: 'pill', class: 'text-none', style: 'letter-spacing: 0; font-weight: 600;' },
+    VCard: { rounded: 'xl', variant: 'flat', border: true },
+    VTextField: { variant: 'outlined', density: 'comfortable', rounded: 'lg' },
+    VTextarea: { variant: 'outlined', density: 'comfortable', rounded: 'lg' },
+    VSelect: { variant: 'outlined', density: 'comfortable', rounded: 'lg' },
+    VAutocomplete: { variant: 'outlined', density: 'comfortable', rounded: 'lg' },
+    VChip: { rounded: 'pill' },
+    VDialog: { maxWidth: 560 },
+    VMenu: { rounded: 'lg' }
   }
 })

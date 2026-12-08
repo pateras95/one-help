@@ -1,67 +1,76 @@
 /*
- * OneHelp "Signal" design system.
+ * OneHelp "Aurora" design system.
  *
- * A token-driven visual language layered on top of Vuetify (not a
- * replacement for it): every recognizable "OneHelp" visual trait (soft
- * warm shadows, the squircle icon-container shape, the relay-arc motif,
- * layered surfaces, brand gradient) is expressed here as reusable
- * custom properties and utility classes, consumed by shared components
- * instead of being redeclared per-page.
+ * Token-driven, light + dark. Every recognizable trait (soft layered
+ * shadows, glass surfaces, the aurora mesh gradient, squircle icon wells)
+ * is a custom property or utility class consumed by shared components —
+ * never redeclared per page. All colors come from Vuetify theme variables
+ * (`--v-theme-*`), so everything here adapts to the active theme.
  */
-:root {
-  --oh-font-family: 'Roboto', system-ui, -apple-system, sans-serif;
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/literata';
 
-  /* Geometry: rounder, more deliberate than Vuetify's stock 8px "lg". */
+:root {
+  --oh-font-family: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Warm serif for headlines — the human, editorial voice of the product. */
+  --oh-font-display: 'Literata Variable', 'Literata', Georgia, 'Times New Roman', serif;
+
   --oh-radius-sm: 10px;
-  --oh-radius-md: 16px;
-  --oh-radius-lg: 24px;
-  --oh-radius-xl: 32px;
-  --oh-radius-squircle: 30%;
+  --oh-radius-md: 14px;
+  --oh-radius-lg: 20px;
+  --oh-radius-xl: 28px;
+  --oh-radius-squircle: 32%;
 
   --oh-space-xs: 4px;
   --oh-space-sm: 8px;
   --oh-space-md: 16px;
   --oh-space-lg: 24px;
-  --oh-space-xl: 40px;
-  --oh-space-2xl: 64px;
-  --oh-space-3xl: 96px;
+  --oh-space-xl: 32px;
+  --oh-space-2xl: 48px;
+  --oh-space-3xl: 64px;
 
-  /* Editorial type scale — deliberately larger/tighter than the previous
-     pass so headlines read as statements, not default hero copy. */
-  --oh-text-display: clamp(2.5rem, 1.7rem + 3.2vw, 4.5rem);
-  --oh-text-headline: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
-  --oh-text-page-title: clamp(1.6rem, 1.35rem + 1.1vw, 2.375rem);
-  --oh-text-section-title: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  --oh-text-display: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  --oh-text-headline: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --oh-text-page-title: clamp(1.5rem, 1.25rem + 0.9vw, 2rem);
+  --oh-text-section-title: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
 
-  --oh-container-max-width: 1280px;
+  --oh-container-max-width: 1240px;
   --oh-container-gutter: 16px;
+  --oh-header-height: 68px;
 
-  /* Elevation: soft, warm-tinted shadows — never Vuetify's neutral grey
-     Material shadow. Four steps: resting, hover, panel, immersive. */
-  --oh-shadow-sm: 0 2px 10px -4px rgba(27, 35, 51, 0.12);
-  --oh-shadow-md: 0 14px 28px -14px rgba(27, 35, 51, 0.24);
-  --oh-shadow-lg: 0 24px 48px -18px rgba(27, 35, 51, 0.30);
-  --oh-shadow-coral: 0 14px 28px -12px rgba(232, 92, 63, 0.35);
-  /* Neutral (non-warm-tinted) shadow reserved for Leaflet map markers —
-     these sit on arbitrary map tile colors, not app surfaces, so they
-     need real neutral depth rather than the warm elevation shadows above. */
+  /* Elevation — layered, low-contrast, tinted with the ink color. */
+  --oh-shadow-sm: 0 1px 2px rgba(70, 36, 18, 0.05), 0 4px 12px -4px rgba(70, 36, 18, 0.08);
+  --oh-shadow-md: 0 2px 4px rgba(70, 36, 18, 0.04), 0 16px 32px -12px rgba(70, 36, 18, 0.18);
+  --oh-shadow-lg: 0 4px 8px rgba(70, 36, 18, 0.05), 0 32px 64px -20px rgba(70, 36, 18, 0.28);
+  --oh-shadow-coral: 0 14px 30px -12px rgba(var(--v-theme-primary), 0.45);
+  --oh-shadow-glow: 0 10px 30px -10px rgba(var(--v-theme-primary), 0.55);
   --oh-shadow-marker: 0 1px 4px rgba(0, 0, 0, 0.4);
 
-  /* Motion: one easing curve, four durations. Every transition in the
-     app reuses these rather than inventing its own timing. */
   --oh-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --oh-ease-in: cubic-bezier(0.4, 0, 0.2, 1);
   --oh-transition-fast: 140ms var(--oh-ease-in);
   --oh-transition-base: 240ms var(--oh-ease-in);
   --oh-transition-slow: 420ms var(--oh-ease);
-  --oh-transition-entrance: 560ms var(--oh-ease);
+  --oh-transition-entrance: 640ms var(--oh-ease);
 
-  /* Brand gradients + washes — the recurring "Signal" surfaces. */
-  --oh-gradient-brand: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-secondary)) 100%);
-  --oh-gradient-brand-soft: linear-gradient(160deg, rgba(19, 42, 77, 0.06) 0%, rgba(232, 92, 63, 0.08) 100%);
-  --oh-gradient-wash: radial-gradient(circle at 15% 15%, rgba(19, 42, 77, 0.09), transparent 55%),
-    radial-gradient(circle at 88% 25%, rgba(232, 92, 63, 0.10), transparent 50%);
-  --oh-gradient-operational: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, #274a73 100%);
+  /* The signature "aurora" gradient: indigo → violet → rose. */
+  --oh-gradient-brand: linear-gradient(135deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-accent)) 130%);
+  --oh-gradient-text: linear-gradient(100deg, rgb(var(--v-theme-primary)) 0%, rgb(var(--v-theme-accent)) 100%);
+  --oh-gradient-brand-soft: linear-gradient(160deg, rgba(var(--v-theme-primary), 0.08) 0%, rgba(var(--v-theme-secondary), 0.08) 100%);
+  --oh-gradient-wash:
+    radial-gradient(55% 55% at 8% 6%, rgba(var(--v-theme-accent), 0.28), transparent 70%),
+    radial-gradient(50% 50% at 95% 12%, rgba(var(--v-theme-primary), 0.18), transparent 70%),
+    radial-gradient(45% 45% at 55% 100%, rgba(var(--v-theme-secondary), 0.14), transparent 70%);
+  --oh-gradient-operational: linear-gradient(150deg, rgb(var(--v-theme-deep1)) 0%, rgb(var(--v-theme-deep2)) 55%, rgb(var(--v-theme-deep3)) 130%);
+
+  --oh-glass-bg: rgba(var(--v-theme-surface), 0.72);
+  --oh-glass-border: rgba(var(--v-theme-border), 0.7);
+}
+
+:root[data-theme='dark'] {
+  --oh-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 12px -4px rgba(0, 0, 0, 0.5);
+  --oh-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.35), 0 16px 32px -12px rgba(0, 0, 0, 0.6);
+  --oh-shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.4), 0 32px 64px -20px rgba(0, 0, 0, 0.7);
 }
 
 @media (min-width: 600px) {
@@ -72,76 +81,107 @@
   :root { --oh-container-gutter: 40px; }
 }
 
-html, body, #app { height: 100%; }
+html, body, #app { min-height: 100%; }
+html { scroll-behavior: smooth; }
 
 body {
   margin: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .3  0 0 0 0 .2  0 0 0 .05 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   font-family: var(--oh-font-family);
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-* { box-sizing: border-box; }
-
-:focus-visible {
-  outline: 2px solid rgb(var(--v-theme-secondary));
-  outline-offset: 3px;
-  border-radius: 4px;
+.v-application,
+.v-application [class*='text-h'],
+.v-application [class*='text-body'],
+.v-application [class*='text-subtitle'],
+.v-application [class*='text-caption'],
+.v-application [class*='text-button'] {
+  font-family: var(--oh-font-family) !important;
 }
 
-/*
- * Re-tunes Vuetify's own "lg" corner-radius utility (used by every
- * VCard/VBtn via the theme defaults) to the Signal geometry, in one
- * place, instead of fighting it component-by-component. Vuetify's own
- * rule carries `!important`; this one — loaded after vuetify's base
- * stylesheet — must match it to win.
- */
+* { box-sizing: border-box; }
+
+::selection { background: rgba(var(--v-theme-primary), 0.25); }
+
+:focus-visible {
+  outline: 2px solid rgb(var(--v-theme-primary));
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Slim, themed scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--v-theme-border)) transparent; }
+
 .rounded-lg { border-radius: var(--oh-radius-lg) !important; }
 .rounded-xl { border-radius: var(--oh-radius-xl) !important; }
+
+/* Cards: hairline border, soft lift. */
+.v-card {
+  border-color: rgb(var(--v-theme-border)) !important;
+  background: rgb(var(--v-theme-surface));
+}
 
 /* ---------- Typography ---------- */
 
 .oh-display {
+  font-family: var(--oh-font-display);
   font-size: var(--oh-text-display);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  font-weight: 700 !important;
+  text-wrap: balance;
 }
 
 .oh-headline {
+  font-family: var(--oh-font-display);
   font-size: var(--oh-text-headline);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 700 !important;
 }
 
 .oh-page-title {
+  font-family: var(--oh-font-display);
   font-size: var(--oh-text-page-title);
   line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 700 !important;
 }
 
 .oh-section-title {
+  font-family: var(--oh-font-display);
   font-size: var(--oh-text-section-title);
-  line-height: 1.2;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 700 !important;
 }
 
-/* A small label above a heading ("VOLUNTEERING · COMMUNITY · TRUST"). */
+/* Gradient-filled text for the one phrase a headline should lean on. */
+.oh-gradient-text {
+  background: var(--oh-gradient-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Eyebrow: a small pill label above headings. */
 .oh-eyebrow {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.75rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: rgb(var(--v-theme-secondary));
-}
-.oh-eyebrow::before {
-  content: '';
-  width: 18px;
-  height: 2px;
-  border-radius: 1px;
-  background: rgb(var(--v-theme-secondary));
-  flex-shrink: 0;
+  color: rgb(var(--v-theme-primary));
+  background: rgba(var(--v-theme-accent), 0.2);
+  border: 1px solid rgba(var(--v-theme-accent), 0.45);
 }
 
 .oh-container {
@@ -152,14 +192,10 @@ body {
     max(var(--oh-container-gutter), env(safe-area-inset-right));
 }
 
-.oh-measure {
-  max-width: 62ch;
-}
+.oh-measure { max-width: 62ch; }
 
 /* ---------- Surfaces ---------- */
 
-/* The one full-bleed "wash" background used behind hero/editorial
-   moments — faint enough to read as depth, not a flashy gradient. */
 .oh-surface-wash {
   position: relative;
   isolation: isolate;
@@ -173,10 +209,24 @@ body {
   pointer-events: none;
 }
 
-/* A cooler, calmer tint reserved for organizer/admin operational
-   surfaces, distinct from the warm public-facing wash. */
 .oh-surface-operational {
   background: rgb(var(--v-theme-surfaceOperational));
+}
+
+/* Frosted-glass surface (app bar, floating panels). */
+.oh-glass {
+  background: var(--oh-glass-bg);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid var(--oh-glass-border);
+}
+
+/* Subtle dotted grid used behind heroes. */
+.oh-grid-bg {
+  background-image: radial-gradient(rgba(var(--v-theme-primary), 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(70% 60% at 50% 30%, #000 20%, transparent 75%);
+  -webkit-mask-image: radial-gradient(70% 60% at 50% 30%, #000 20%, transparent 75%);
 }
 
 /* ---------- Icon containers ---------- */
@@ -204,70 +254,73 @@ body {
 .oh-card-interactive:focus-within {
   transform: translateY(-4px);
   box-shadow: var(--oh-shadow-md);
+  border-color: rgba(var(--v-theme-primary), 0.35) !important;
 }
 .oh-card-interactive:hover .oh-icon-well,
 .oh-card-interactive:focus-within .oh-icon-well {
-  transform: scale(1.06);
+  transform: scale(1.06) rotate(-3deg);
 }
 
 /* ---------- Panels ---------- */
 
-/* A stronger, self-contained "boxed" surface for map frames, danger
-   zones, and grouped operational content — distinct from OHCard's
-   plain flat/bordered look. */
 .oh-panel {
-  border-radius: var(--oh-radius-lg);
+  border-radius: var(--oh-radius-xl);
   border: 1px solid rgb(var(--v-theme-border));
   background: rgb(var(--v-theme-surface));
   overflow: hidden;
 }
 
 .oh-panel--danger {
-  border-color: rgba(200, 64, 46, 0.3);
-  background: rgba(200, 64, 46, 0.04);
+  border-color: rgba(var(--v-theme-error), 0.35);
+  background: rgba(var(--v-theme-error), 0.05);
 }
 
-/* ---------- Relay-arc decorative motif ---------- */
+/* ---------- Decorative motif ---------- */
 
 .oh-relay-arc {
   position: absolute;
-  border: 2px dashed rgba(19, 42, 77, 0.16);
+  border: 2px dashed rgba(var(--v-theme-primary), 0.2);
   border-radius: 50%;
   pointer-events: none;
 }
 
-/* ---------- Button press feedback ---------- */
+/* ---------- Buttons ---------- */
 
-/* A small, tactile press-down — on top of Vuetify's own ripple/overlay,
-   not a replacement for it. Applies app-wide since every VBtn already
-   shares this one interaction language. */
 .v-btn {
   transition: transform var(--oh-transition-fast), box-shadow var(--oh-transition-base);
 }
-.v-btn:active {
-  transform: scale(0.97);
+.v-btn:active { transform: scale(0.97); }
+
+/* Primary buttons: a solid, warm terracotta with a soft lift — friendly, not glossy. */
+.v-btn.bg-primary:not(.v-btn--disabled),
+.v-btn--variant-flat.text-on-primary:not(.v-btn--disabled) {
+  box-shadow: 0 8px 18px -10px rgba(var(--v-theme-primary), 0.75);
+}
+.v-btn.bg-primary:not(.v-btn--disabled):hover {
+  box-shadow: 0 12px 24px -10px rgba(var(--v-theme-primary), 0.85);
+  transform: translateY(-1px);
 }
 
 /* ---------- Entrance / reveal motion ---------- */
 
-.oh-reveal {
-  animation: oh-reveal-in var(--oh-transition-entrance) both;
-}
+.oh-reveal { animation: oh-reveal-in var(--oh-transition-entrance) both; }
 .oh-reveal--delay-1 { animation-delay: 80ms; }
 .oh-reveal--delay-2 { animation-delay: 160ms; }
 .oh-reveal--delay-3 { animation-delay: 240ms; }
 
 @keyframes oh-reveal-in {
-  from { opacity: 0; transform: translateY(14px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes oh-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .v-btn,
-  .v-btn:active {
-    transition: none;
-    transform: none;
-  }
+  html { scroll-behavior: auto; }
+  .v-btn, .v-btn:active { transition: none; transform: none; }
   .oh-card-interactive,
   .oh-card-interactive:hover,
   .oh-card-interactive:focus-within,
@@ -276,12 +329,53 @@ body {
     transition: none;
     transform: none;
   }
-  .oh-reveal,
-  .oh-reveal--delay-1,
-  .oh-reveal--delay-2,
-  .oh-reveal--delay-3 {
+  .oh-reveal, .oh-reveal--delay-1, .oh-reveal--delay-2, .oh-reveal--delay-3 {
     animation: none;
     opacity: 1;
     transform: none;
   }
+}
+
+/* Dark theme: tone the OpenStreetMap raster tiles down to match. */
+:root[data-theme='dark'] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.9) saturate(0.8);
+}
+
+/* ---------- Typography scale ----------
+ * Vuetify 4 renamed its typography utilities (MD3 names), so the classic
+ * `text-h6` / `text-body-2` / … classes used across the app no longer
+ * carry a size. They are defined here once, with the familiar scale, and
+ * headings are reset to inherit like Vuetify 3 did. */
+/* Reset in Vuetify's own core layer, so its `mb-*` / `font-weight-*`
+ * utilities (a later layer) still override it. Vuetify 4 no longer zeroes
+ * the default paragraph/heading margins. */
+@layer vuetify-core {
+  p, blockquote, figure, dl, dd, pre, h1, h2, h3, h4, h5, h6 { margin: 0; }
+  h1, h2, h3, h4, h5, h6 { font-size: inherit; }
+  /* Vuetify 4 no longer styles plain links — default to the brand color. */
+  a { color: rgb(var(--v-theme-primary)); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+}
+
+.text-h1 { font-family: var(--oh-font-display) !important; font-size: 3.5rem; font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; }
+.text-h2 { font-size: 2.75rem; font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; }
+.text-h3 { font-size: 2.25rem; font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+.text-h4 { font-size: 1.75rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+.text-h5 { font-size: 1.375rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; }
+.text-h6 { font-size: 1.125rem; font-weight: 700; line-height: 1.4; letter-spacing: -0.01em; }
+.text-subtitle-1 { font-size: 1rem; font-weight: 600; line-height: 1.5; letter-spacing: -0.005em; }
+.text-subtitle-2 { font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+.text-body-1 { font-size: 1rem; font-weight: 400; line-height: 1.65; }
+.text-body-2 { font-size: 0.875rem; font-weight: 400; line-height: 1.55; }
+.text-caption { font-size: 0.75rem; font-weight: 400; line-height: 1.5; letter-spacing: 0.01em; }
+.text-overline { font-size: 0.7rem; font-weight: 700; line-height: 2; letter-spacing: 0.08em; text-transform: uppercase; }
+.text-button { font-size: 0.875rem; font-weight: 600; letter-spacing: 0; }
+
+/* ---------- Print: only the volunteering certificate ---------- */
+.oh-print-only { display: none; }
+
+@media print {
+  body * { visibility: hidden; }
+  .oh-print-only, .oh-print-only * { visibility: visible; }
+  .oh-print-only { display: block; position: absolute; inset: 0 auto auto 0; width: 100%; padding: 24px; color: #000; background: #fff; }
 }

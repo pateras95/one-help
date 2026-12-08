@@ -102,7 +102,7 @@ async function handleSubmit(payload) {
       />
 
       <template v-else-if="organizerStore.selectedAction">
-        <OHPageHeader eyebrow="OneHelp" :title="t('organizer.form.editTitle')" />
+        <OHPageHeader :title="t('organizer.form.editTitle')" />
         <VAlert v-if="formError" type="error" variant="tonal" density="comfortable" class="mb-4" role="alert">
           {{ formError }}
         </VAlert>
@@ -116,7 +116,7 @@ async function handleSubmit(payload) {
     </template>
 
     <template v-else>
-      <OHPageHeader eyebrow="OneHelp" :title="t('organizer.form.createTitle')" />
+      <OHPageHeader :title="t('organizer.form.createTitle')" />
       <VAlert v-if="formError" type="error" variant="tonal" density="comfortable" class="mb-4" role="alert">
         {{ formError }}
       </VAlert>

@@ -71,9 +71,12 @@ export default {
     categoryLabel: 'Κατηγορία',
     dateLabel: 'Ημερομηνία',
     startTimeLabel: 'Ώρα έναρξης',
+    endTimeLabel: 'Ώρα λήξης (προαιρετικό)',
+    endTimeHint: 'Χρησιμοποιείται για τις ώρες εθελοντισμού και το κλείσιμο του check-in.',
     locationNameElLabel: 'Όνομα τοποθεσίας (Ελληνικά)',
     locationNameEnLabel: 'Όνομα τοποθεσίας (Αγγλικά)',
-    municipalityLabel: 'Πόλη / Δήμος',
+    municipalityElLabel: 'Πόλη / Δήμος (Ελληνικά)',
+    municipalityEnLabel: 'Πόλη / Δήμος (Αγγλικά)',
     capacityLabel: 'Μέγιστος αριθμός συμμετεχόντων',
     urgencyLabel: 'Επίπεδο ανάγκης',
     equipmentElLabel: 'Απαιτούμενος εξοπλισμός (Ελληνικά)',
@@ -96,6 +99,7 @@ export default {
       invalidCategory: 'Επίλεξε μια έγκυρη κατηγορία.',
       invalidDate: 'Η ημερομηνία πρέπει να είναι έγκυρη και να μην έχει περάσει.',
       invalidTime: 'Δώσε μια έγκυρη ώρα (ΩΩ:ΛΛ).',
+      endBeforeStart: 'Η ώρα λήξης πρέπει να είναι μετά την έναρξη (την ίδια μέρα).',
       invalidCapacity: 'Ο μέγιστος αριθμός συμμετεχόντων πρέπει να είναι μεγαλύτερος από το μηδέν.',
       capacityBelowConfirmed: 'Ο μέγιστος αριθμός δεν μπορεί να είναι μικρότερος από τους ήδη επιβεβαιωμένους συμμετέχοντες ({confirmed}).'
     },
@@ -157,6 +161,17 @@ export default {
     successRepublish: 'Η δράση επαναδημοσιεύτηκε.'
   },
   participants: {
+    "exportCsv": "Εξαγωγή παρουσιών (CSV)",
+    "csv": {
+      "name": "Όνομα",
+      "email": "Email",
+      "status": "Συμμετοχή",
+      "attendance": "Παρουσία",
+      "method": "Τρόπος check-in",
+      "checkedIn": "Check-in",
+      "checkedOut": "Check-out",
+      "hours": "Ώρες"
+    },
     title: 'Συμμετέχοντες',
     backToAction: 'Πίσω στη δράση',
     confirmedCount: 'Επιβεβαιωμένοι: {count}',

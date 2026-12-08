@@ -95,7 +95,7 @@ const summaryCards = computed(() => [
 ])
 
 function activityText(entry) {
-  return t(`admin.activity.entries.${entry.actionType}`, activityMetadataForTranslation(entry, t))
+  return t(`admin.activity.entries.${entry.actionType}`, activityMetadataForTranslation(entry, t, locale.value))
 }
 
 function activityTimestamp(entry) {
@@ -111,7 +111,7 @@ function activityTimestamp(entry) {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('admin.dashboard.pageTitle')" :subtitle="t('admin.dashboard.subtitle')" />
+    <OHPageHeader :title="t('admin.dashboard.pageTitle')" :subtitle="t('admin.dashboard.subtitle')" />
     <AdminNavTabs />
 
     <LoadingState v-if="loading" :label="t('admin.common.loading')" />

@@ -4,9 +4,8 @@ import com.onehelp.backend.auth.dto.LoginRequest;
 import com.onehelp.backend.auth.dto.RegisterRequest;
 import com.onehelp.backend.auth.entity.RefreshToken;
 import com.onehelp.backend.auth.exception.DuplicateEmailException;
-import com.onehelp.backend.auth.exception.InvalidPasswordException;
+import com.onehelp.backend.auth.exception.InvalidCredentialsException;
 import com.onehelp.backend.auth.exception.InvalidSessionException;
-import com.onehelp.backend.auth.exception.UnknownEmailException;
 import com.onehelp.backend.auth.service.AuthenticationService;
 import com.onehelp.backend.auth.service.RefreshTokenService;
 import com.onehelp.backend.common.exception.AccountSuspendedException;
@@ -36,6 +35,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     private final RefreshTokenService refreshTokenService;
     private final AccessTokenService accessTokenService;
     private final PasswordEncoder passwordEncoder;
+    private final String dummyPasswordHash;
     private final UserMapper userMapper;
     private final UserService userService;
 
@@ -50,6 +50,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         this.refreshTokenService = refreshTokenService;
         this.accessTokenService = accessTokenService;
         this.passwordEncoder = passwordEncoder;
+        this.dummyPasswordHash = passwordEncoder.encode("onehelp-timing-equalizer");
         this.userMapper = userMapper;
         this.userService = userService;
     }
@@ -75,9 +76,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
     @Override
     public IssuedSession login(LoginRequest request, String userAgent) {
-        User user = userRepository.findByEmail(request.email().trim()).orElseThrow(UnknownEmailException::new);
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-            throw new InvalidPasswordException();
+        User user = userRepository.findByEmail(request.email().trim()).orElse(null);
+        // Always run one password hash comparison — even for an unknown email — so response
+        // time does not reveal whether the account exists, and fail with the same error.
+        boolean passwordOk = passwordEncoder.matches(
+                request.password(), user != null ? user.getPasswordHash() : dummyPasswordHash);
+        if (user == null || !passwordOk) {
+            throw new InvalidCredentialsException();
         }
         if (user.getStatus() == AccountStatus.SUSPENDED) {
             throw new AccountSuspendedException();

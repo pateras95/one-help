@@ -54,7 +54,7 @@ async function handleLogout() {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('navigation.account')" />
+    <OHPageHeader :title="t('navigation.account')" />
 
     <OHCard v-if="authStore.currentUser" class="pa-6" max-width="480">
       <div class="d-flex align-center ga-4 mb-5">

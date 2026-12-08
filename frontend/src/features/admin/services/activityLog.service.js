@@ -1,16 +1,30 @@
-import { mockResponse } from '@/utils/mockResponse'
-import { readActivityLog } from '../mocks/activityLog.storage'
+import { httpClient, extractApiError } from '@/services/http'
 
-/**
- * The mocked admin activity history, newest first — read-only in the
- * UI. This is not a legally compliant audit log, only a mocked
- * administrative history for this demo.
- *
- * @param {Object} [options]
- * @param {number} [options.limit] - Only the most recent N entries (e.g. for a dashboard widget).
- * @returns {Promise<Array<Object>>}
- */
-export async function getActivityLog({ limit } = {}) {
-  const entries = [...readActivityLog()].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
-  return mockResponse(typeof limit === 'number' ? entries.slice(0, limit) : entries)
+/** Administrator activity log — GET /admin/activity (newest first). */
+function upperSnakeToCamel(value) {
+  return value ? value.toLowerCase().replace(/_([a-z])/g, (_, c) => c.toUpperCase()) : value
+}
+
+function normalizeEntry(data) {
+  return {
+    id: data.id,
+    adminUserId: data.adminUserId,
+    adminName: data.adminName ?? '',
+    actionType: upperSnakeToCamel(data.actionType),
+    targetType: data.targetType.toLowerCase(),
+    targetId: data.targetId,
+    metadata: data.metadata ?? {},
+    timestamp: data.timestamp
+  }
+}
+
+export async function getActivityLog({ limit = 50 } = {}) {
+  try {
+    const { data } = await httpClient.get(`/admin/activity?size=${limit}`)
+    return data.content.map(normalizeEntry)
+  } catch (err) {
+    const error = new Error(extractApiError(err).code)
+    error.status = extractApiError(err).status
+    throw error
+  }
 }

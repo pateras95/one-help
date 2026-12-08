@@ -37,6 +37,7 @@ final class AttendanceEligibility {
 
     static final int OPENS_MINUTES_BEFORE_START = 30;
     static final int CLOSES_MINUTES_AFTER_START = 180;
+    static final int CLOSES_MINUTES_AFTER_END = 60;
 
     private AttendanceEligibility() {}
 
@@ -55,7 +56,11 @@ final class AttendanceEligibility {
 
     static void requireWithinCheckInWindow(Action action, Instant now) {
         Instant opensAt = action.getStartAt().minusSeconds(OPENS_MINUTES_BEFORE_START * 60L);
-        Instant closesAt = action.getStartAt().plusSeconds(CLOSES_MINUTES_AFTER_START * 60L);
+        // With an explicit end time the window closes CLOSES_MINUTES_AFTER_END after it;
+        // otherwise it falls back to a fixed span after the start.
+        Instant closesAt = action.getEndAt() != null
+                ? action.getEndAt().plusSeconds(CLOSES_MINUTES_AFTER_END * 60L)
+                : action.getStartAt().plusSeconds(CLOSES_MINUTES_AFTER_START * 60L);
         if (now.isBefore(opensAt) || now.isAfter(closesAt)) {
             throw new AttendanceOutsideCheckInWindowException();
         }

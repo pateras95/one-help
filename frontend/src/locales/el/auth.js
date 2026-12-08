@@ -52,6 +52,7 @@ export default {
     termsRequired: 'Πρέπει να αποδεχτείς τους όρους χρήσης.'
   },
   errors: {
+    invalidCredentials: 'Λάθος email ή κωδικός πρόσβασης.',
     unknownEmail: 'Δεν βρέθηκε λογαριασμός με αυτό το email.',
     invalidPassword: 'Λανθασμένος κωδικός πρόσβασης.',
     duplicateEmail: 'Υπάρχει ήδη λογαριασμός με αυτό το email.',

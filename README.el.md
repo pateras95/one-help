@@ -33,8 +33,8 @@
 
 | Ρόλος | Μπορεί να κάνει |
 |---|---|
-| **Εθελοντής (Volunteer)** | Ανακάλυψη δράσεων, δήλωση συμμετοχής (συμμετοχή/ακύρωση), παρακολούθηση «Οι δράσεις μου», check-in μέσω QR σε μια δράση. |
-| **Διοργανωτής (Organizer)** | Αίτηση για να γίνει διοργανωτής, διαχείριση των δράσεων της οργάνωσης (δημιουργία/επεξεργασία/δημοσίευση), προβολή πραγματικών συμμετεχόντων, σάρωση κωδικών QR ή χειροκίνητο check-in/check-out εθελοντών. |
+| **Εθελοντής (Volunteer)** | Ανακάλυψη δράσεων, δήλωση συμμετοχής (συμμετοχή/ακύρωση), παρακολούθηση «Οι δράσεις μου», check-in σε μια δράση σκανάροντας τον κωδικό QR του διοργανωτή. |
+| **Διοργανωτής (Organizer)** | Αίτηση για να γίνει διοργανωτής, διαχείριση των δράσεων της οργάνωσης (δημιουργία/επεξεργασία/δημοσίευση), προβολή πραγματικών συμμετεχόντων, εμφάνιση του κωδικού QR της δράσης για να τον σκανάρουν οι εθελοντές ή χειροκίνητο check-in/check-out. |
 | **Διαχειριστής (Administrator)** | Έλεγχος και έγκριση/απόρριψη αιτήσεων διοργανωτών, έλεγχος δράσεων πριν δημοσιευτούν, διαχείριση λογαριασμών χρηστών. |
 
 **Δεν υπάρχει ρόλος Moderator** — ένα παλαιότερο έγγραφο σχεδιασμού ανέφερε έναν
@@ -85,7 +85,7 @@ erDiagram
 
 ```text
 one-help/
-├── frontend/    Εφαρμογή web Vue 3 + Vuetify 3
+├── frontend/    Εφαρμογή web Vue 3 + Vuetify 4
 ├── backend/     REST API Spring Boot 3 + MySQL + Flyway
 └── docs/        Αποφάσεις αρχιτεκτονικής, συμβόλαια API ανά domain, και μια
                  χρονολογημένη αναφορά για κάθε ολοκληρωμένη φάση εργασίας
@@ -105,8 +105,9 @@ one-help/
 | Actions (δημόσια ανακάλυψη, διαχείριση από διοργανωτή, έλεγχος από admin) | ✅ Πραγματικό backend |
 | Participation (συμμετοχή/ακύρωση, χωρητικότητα, «Οι δράσεις μου») | ✅ Πραγματικό backend |
 | Attendance & QR Check-In | ✅ Πραγματικό backend |
-| Reports | 🚧 Μόνο mock στο frontend — δεν έχει υλοποιηθεί ακόμη |
-| Admin Activity log | 🚧 Μόνο mock στο frontend — δεν έχει υλοποιηθεί ακόμη |
+| Reports (volunteer problem reports + admin review) | ✅ Real backend |
+| Admin Activity log | ✅ Real backend |
+| Notifications (in-app, for organizers) | ✅ Real backend |
 
 Κάθε domain με «✅ Πραγματικό backend» υποστηρίζεται από MySQL μέσω Spring Boot,
 χωρίς κανένα εναπομείναν localStorage/mock fallback στο frontend για αυτό το
@@ -117,7 +118,7 @@ domain. Βλ. `docs/reports/` για τη χρονολογημένη αναφο�
 
 | Επίπεδο | Τεχνολογία |
 |---|---|
-| Frontend | Vue 3, Vuetify 3, Pinia, Vue Router, Vue I18n, Axios, Vite — καθαρή JavaScript, **χωρίς TypeScript** |
+| Frontend | Vue 3, Vuetify 4, Pinia, Vue Router, Vue I18n, Axios, Vite — καθαρή JavaScript, **χωρίς TypeScript** |
 | Backend | Java 21, Spring Boot 3, Spring Web, Spring Data JPA, Spring Security, Bean Validation, JWT (jjwt), MapStruct, Lombok |
 | Βάση δεδομένων | MySQL 8, το schema διαχειρίζεται αποκλειστικά το Flyway |
 | Τοπική υποδομή | Maven Wrapper (δεν χρειάζεται ξεχωριστή εγκατάσταση Maven)· το Docker είναι προαιρετικό και χρησιμοποιείται μόνο για τοπική MySQL, ποτέ για την ίδια την εφαρμογή |

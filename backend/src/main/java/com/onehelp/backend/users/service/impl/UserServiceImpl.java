@@ -1,5 +1,8 @@
 package com.onehelp.backend.users.service.impl;
 
+import com.onehelp.backend.activity.service.ActivityLogService;
+import com.onehelp.backend.common.security.CurrentUserProvider;
+import java.util.Map;
 import com.onehelp.backend.auth.exception.InvalidSessionException;
 import com.onehelp.backend.auth.service.RefreshTokenService;
 import com.onehelp.backend.common.exception.AccountSuspendedException;
@@ -34,11 +37,20 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final RefreshTokenService refreshTokenService;
     private final UserMapper userMapper;
+    private final ActivityLogService activityLog;
+    private final CurrentUserProvider currentUser;
 
-    public UserServiceImpl(UserRepository userRepository, RefreshTokenService refreshTokenService, UserMapper userMapper) {
+    public UserServiceImpl(
+            UserRepository userRepository,
+            RefreshTokenService refreshTokenService,
+            UserMapper userMapper,
+            ActivityLogService activityLog,
+            CurrentUserProvider currentUser) {
         this.userRepository = userRepository;
         this.refreshTokenService = refreshTokenService;
         this.userMapper = userMapper;
+        this.activityLog = activityLog;
+        this.currentUser = currentUser;
     }
 
     @Override
@@ -109,6 +121,7 @@ public class UserServiceImpl implements UserService {
         if (target.getStatus() != AccountStatus.SUSPENDED) {
             target.setStatus(AccountStatus.SUSPENDED);
             refreshTokenService.revokeAllForUser(target);
+            activityLog.record(adminUserId, "USER_SUSPENDED", "USER", target.getId(), Map.of("email", target.getEmail()));
         }
         return new UserStatusChangeResponse(target.getId(), target.getStatus(), target.getUpdatedAt());
     }
@@ -121,6 +134,7 @@ public class UserServiceImpl implements UserService {
             target.setStatus(AccountStatus.ACTIVE);
             // Deliberately does NOT re-issue or un-revoke any refresh token — the user
             // must log in again from scratch (Part 7).
+            activityLog.record(currentUser.currentUserId(), "USER_REACTIVATED", "USER", target.getId(), Map.of("email", target.getEmail()));
         }
         return new UserStatusChangeResponse(target.getId(), target.getStatus(), target.getUpdatedAt());
     }

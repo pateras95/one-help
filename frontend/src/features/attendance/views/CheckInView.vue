@@ -142,7 +142,6 @@ onMounted(() => {
     </template>
 
     <template v-else>
-      <span class="oh-eyebrow mb-2 d-block">OneHelp</span>
       <h1 class="oh-page-title font-weight-bold text-textPrimary mb-1">{{ t('attendance.scan.pageTitle') }}</h1>
       <p class="text-body-2 text-textSecondary mb-6">{{ t('attendance.scan.subtitle') }}</p>
 

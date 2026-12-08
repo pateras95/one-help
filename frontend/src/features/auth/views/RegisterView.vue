@@ -16,6 +16,12 @@ const router = useRouter()
 const authStore = useAuthStore()
 const notificationsStore = useNotificationsStore()
 
+// Switching between register and login keeps where the visitor was heading.
+const withRedirect = (path) =>
+  typeof route.query.redirect === 'string' && isSafeInternalRedirect(route.query.redirect)
+    ? { path, query: { redirect: route.query.redirect } }
+    : path
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MIN_PASSWORD_LENGTH = 8
 const KNOWN_ERROR_CODES = ['duplicateEmail']
@@ -200,12 +206,16 @@ async function handleSubmit() {
 
     <p class="text-body-2 text-center mt-4 mb-0">
       {{ t('auth.register.haveAccount') }}
-      <RouterLink :to="ROUTES.LOGIN" class="font-weight-bold">{{ t('auth.register.loginLink') }}</RouterLink>
+      <RouterLink :to="withRedirect(ROUTES.LOGIN)" class="font-weight-bold">{{ t('auth.register.loginLink') }}</RouterLink>
+    </p>
+
+    <p class="text-body-2 text-center mt-2 mb-0">
+      <RouterLink :to="ROUTES.ACTIONS">{{ t('auth.login.backToActions') }}</RouterLink>
     </p>
 
     <p class="text-caption text-textSecondary text-center mt-3 mb-0">
       {{ t('auth.register.organizerNote') }}
-      <RouterLink :to="ROUTES.BECOME_ORGANIZER" class="font-weight-bold">{{ t('auth.register.organizerNoteLink') }}</RouterLink>
+      <RouterLink :to="{ path: ROUTES.ABOUT, hash: '#organizers' }" class="font-weight-bold">{{ t('auth.register.organizerNoteLink') }}</RouterLink>
     </p>
     </OHCard>
   </AuthLayout>

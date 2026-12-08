@@ -37,7 +37,7 @@ export default {
         discover: { title: 'Discover actions', description: 'Browse verified volunteering actions by category, location or date.' },
         join: { title: 'Join', description: 'Confirm your participation in one click — no forms, no waiting.' },
         attend: { title: 'Attend', description: 'Show up where and when the action takes place.' },
-        checkIn: { title: 'QR check-in', description: 'The organizer scans your QR code to confirm you are there.' },
+        checkIn: { title: 'QR check-in', description: 'Scan the organizer’s QR code with the app to confirm you are there.' },
         help: { title: 'Help', description: 'Contribute your time where the organization needs it most.' },
         completed: { title: 'Action completed', description: 'Your participation is recorded — a real, verified contribution.' }
       }
@@ -51,7 +51,7 @@ export default {
         profile: { title: 'Profile', description: 'Keep your details up to date so organizers know who is joining their actions.' },
         discover: { title: 'Discover actions', description: 'Filter actions by category, location or date to find the ones that matter to you.' },
         join: { title: 'Join', description: 'Reserve your place in an action instantly, and cancel just as easily if your plans change.' },
-        qrAttendance: { title: 'QR attendance', description: 'Get a personal QR code for each action you join — your proof of participation.' },
+        qrAttendance: { title: 'QR attendance', description: 'Scan the organizer’s QR code on site to check in — your proof that you were really there.' },
         myActions: { title: 'My Actions', description: 'Track every action you have joined, attended or completed in one place.' }
       }
     },
@@ -85,8 +85,8 @@ export default {
       title: 'QR check-in',
       subtitle: 'A quick scan turns "I joined" into "I was there."',
       steps: {
-        arrive: { title: 'Volunteer arrives', description: 'You show up at the action with your personal QR code ready on your phone.' },
-        scan: { title: 'Organizer scans', description: 'The organizer scans your code with the OneHelp check-in tool — no paper lists, no delays.' },
+        arrive: { title: 'Volunteer arrives', description: 'You show up at the action and open the check-in scanner in OneHelp on your phone.' },
+        scan: { title: 'You scan the organizer\'s code', description: 'The organizer shows the action\'s QR code on their screen. You scan it with the app — no paper lists, no delays. Can\'t scan? The organizer can check you in manually.' },
         confirmed: { title: 'Attendance confirmed', description: 'Your participation is instantly recorded, for you and for the organization.' }
       }
     },

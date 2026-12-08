@@ -10,6 +10,7 @@ import { ROUTES, actionDetailsPath } from '@/constants/routes'
 import { useParticipationStore } from '../stores/participation.store'
 import { PARTICIPATION_STATUS } from '../utils/participationStatus'
 import { participationErrorKey } from '../utils/participationErrors'
+import { celebrate } from '@/utils/celebrate'
 
 const props = defineProps({
   action: {
@@ -59,6 +60,7 @@ async function confirmJoin() {
   try {
     await participationStore.join(props.action.id)
     notificationsStore.notify(t('participation.notifications.joinSuccess'), { type: 'success' })
+    celebrate()
     showJoinDialog.value = false
     emit('changed')
   } catch (err) {

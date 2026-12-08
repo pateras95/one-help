@@ -1,10 +1,10 @@
 <script setup>
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DefaultLayout from '@/layouts/DefaultLayout.vue'
 import OHSection from '@/components/common/OHSection.vue'
 import OHCard from '@/components/common/OHCard.vue'
 import OHButton from '@/components/common/OHButton.vue'
-import SignalIllustration from '@/components/common/SignalIllustration.vue'
 import { ROUTES } from '@/constants/routes'
 
 const { t } = useI18n()
@@ -54,167 +54,149 @@ const qrSteps = [
 ]
 
 const faqKeys = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
+
+// The last sentence of the headline gets the gradient fill.
+const headline = computed(() => {
+  const parts = t('pages.about.hero.headline').split(/(?<=\.)\s+/)
+  if (parts.length < 2) return { lead: parts[0], accent: '' }
+  return { lead: parts.slice(0, -1).join(' '), accent: parts[parts.length - 1] }
+})
 </script>
 
 <template>
   <DefaultLayout>
-    <!-- Section 1 — Hero: an editorial "manifesto panel", deliberately not
-         the Home hero's open left-text/right-illustration composition —
-         a bounded, quote-styled spread with the illustration shrunk into
-         a side aside instead of a co-equal visual column. -->
+    <!-- Hero -->
     <section class="oh-about-hero">
-      <div class="oh-about-hero__panel oh-reveal">
-        <span class="oh-about-hero__quote-mark" aria-hidden="true">&ldquo;</span>
-
-        <div class="oh-about-hero__grid">
-          <aside class="oh-about-hero__aside">
-            <span class="oh-eyebrow">{{ t('pages.about.hero.eyebrow') }}</span>
-            <div class="oh-about-hero__illustration-wrap">
-              <SignalIllustration />
-            </div>
-          </aside>
-
-          <div class="oh-about-hero__main">
-            <h1 class="oh-about-hero__headline font-weight-bold text-textPrimary">
-              {{ t('pages.about.hero.headline') }}
-            </h1>
-            <p class="text-body-1 text-textSecondary oh-about-hero__lead">
-              {{ t('pages.about.hero.lead') }}
-            </p>
-            <div class="d-flex flex-column flex-sm-row ga-3 oh-about-hero__actions">
-              <OHButton
-                color="primary"
-                size="large"
-                :to="ROUTES.ACTIONS"
-                :aria-label="t('pages.about.hero.primaryCtaAriaLabel')"
-              >
-                {{ t('pages.about.hero.primaryCta') }}
-              </OHButton>
-              <OHButton
-                variant="outlined"
-                size="large"
-                :to="ROUTES.REGISTER"
-                :aria-label="t('pages.about.hero.secondaryCtaAriaLabel')"
-              >
-                {{ t('pages.about.hero.secondaryCta') }}
-              </OHButton>
-            </div>
-          </div>
+      <span class="oh-about-hero__aurora" aria-hidden="true" />
+      <div class="oh-about-hero__inner oh-reveal">
+        <span class="oh-eyebrow mb-3">{{ t('pages.about.hero.eyebrow') }}</span>
+        <h1 class="oh-about-hero__headline">
+          {{ headline.lead }}
+          <span v-if="headline.accent" class="oh-gradient-text">{{ headline.accent }}</span>
+        </h1>
+        <p class="text-body-1 text-textSecondary oh-about-hero__lead">{{ t('pages.about.hero.lead') }}</p>
+        <div class="d-flex flex-column flex-sm-row justify-center ga-3 mt-5">
+          <OHButton
+            color="primary"
+            size="x-large"
+            append-icon="mdi-arrow-right"
+            :to="ROUTES.ACTIONS"
+            :aria-label="t('pages.about.hero.primaryCtaAriaLabel')"
+          >
+            {{ t('pages.about.hero.primaryCta') }}
+          </OHButton>
+          <OHButton
+            variant="outlined"
+            size="x-large"
+            class="oh-about-hero__secondary"
+            :to="ROUTES.REGISTER"
+            :aria-label="t('pages.about.hero.secondaryCtaAriaLabel')"
+          >
+            {{ t('pages.about.hero.secondaryCta') }}
+          </OHButton>
         </div>
       </div>
     </section>
 
-    <!-- Section 2 — Why OneHelp -->
+    <!-- Why OneHelp -->
     <OHSection
-      variant="tinted"
       center
       :eyebrow="t('pages.about.why.eyebrow')"
       :title="t('pages.about.why.title')"
       :subtitle="t('pages.about.why.subtitle')"
+      class="oh-about-section"
     >
       <div class="oh-about-cards" role="list">
-        <OHCard
-          v-for="card in whyCards"
-          :key="card.key"
-          class="pa-5 oh-card-interactive oh-about-cards__card"
-          role="listitem"
-        >
+        <OHCard v-for="card in whyCards" :key="card.key" class="pa-6 oh-card-interactive text-left" role="listitem">
           <div class="oh-icon-well oh-icon-well--lg" :class="`bg-${card.color}`">
             <VIcon :icon="card.icon" size="28" color="white" aria-hidden="true" />
           </div>
-          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">
-            {{ t(`pages.about.why.cards.${card.key}.title`) }}
-          </h3>
-          <p class="text-body-2 text-textSecondary mb-0">
-            {{ t(`pages.about.why.cards.${card.key}.description`) }}
-          </p>
+          <h3 class="text-h6 font-weight-bold mt-5 mb-2">{{ t(`pages.about.why.cards.${card.key}.title`) }}</h3>
+          <p class="text-body-2 text-textSecondary mb-0">{{ t(`pages.about.why.cards.${card.key}.description`) }}</p>
         </OHCard>
       </div>
     </OHSection>
 
-    <!-- Section 3 — How the platform works -->
+    <!-- How the platform works -->
     <OHSection
-      full-bleed
-      background="surface"
       center
       :eyebrow="t('pages.about.howItWorks.eyebrow')"
       :title="t('pages.about.howItWorks.title')"
       :subtitle="t('pages.about.howItWorks.subtitle')"
+      class="oh-about-section"
     >
-      <ol class="oh-timeline" role="list">
-        <li
-          v-for="(step, index) in howItWorksSteps"
-          :key="step.key"
-          class="oh-timeline__step"
-          :class="{ 'oh-timeline__step--reverse': index % 2 === 1 }"
-        >
-          <div class="oh-timeline__marker">
-            <div class="oh-icon-well oh-icon-well--lg bg-primary">
-              <VIcon :icon="step.icon" size="26" color="white" aria-hidden="true" />
-            </div>
-            <span class="oh-timeline__number" aria-hidden="true">{{ index + 1 }}</span>
+      <ol class="oh-steps">
+        <li v-for="(step, index) in howItWorksSteps" :key="step.key" class="oh-steps__item">
+          <span class="oh-steps__number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+          <div class="oh-icon-well oh-steps__icon">
+            <VIcon :icon="step.icon" size="24" color="white" aria-hidden="true" />
           </div>
-          <div class="oh-timeline__text">
-            <h3 class="text-h6 font-weight-bold">
-              {{ t(`pages.about.howItWorks.steps.${step.key}.title`) }}
-            </h3>
-            <p class="text-body-1 text-textSecondary mt-2 oh-measure">
-              {{ t(`pages.about.howItWorks.steps.${step.key}.description`) }}
-            </p>
-          </div>
+          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">{{ t(`pages.about.howItWorks.steps.${step.key}.title`) }}</h3>
+          <p class="text-body-2 text-textSecondary mb-0">{{ t(`pages.about.howItWorks.steps.${step.key}.description`) }}</p>
         </li>
       </ol>
     </OHSection>
 
-    <!-- Section 4 — Volunteer Journey -->
+    <!-- QR check-in: who shows, who scans -->
+    <section class="oh-qr-band oh-about-section">
+      <span class="oh-qr-band__glow" aria-hidden="true" />
+      <div class="oh-qr-band__head">
+        <span class="oh-eyebrow oh-qr-band__eyebrow mb-3">{{ t('pages.about.qrCheckIn.eyebrow') }}</span>
+        <h2 class="oh-headline text-white mb-2">{{ t('pages.about.qrCheckIn.title') }}</h2>
+        <p class="text-body-1 oh-qr-band__sub mb-0">{{ t('pages.about.qrCheckIn.subtitle') }}</p>
+      </div>
+      <ol class="oh-qr-band__steps" role="list">
+        <li v-for="(step, index) in qrSteps" :key="step.key" class="oh-qr-band__step">
+          <div class="oh-qr-band__icon">
+            <VIcon :icon="step.icon" size="30" color="white" aria-hidden="true" />
+            <span class="oh-qr-band__n" aria-hidden="true">{{ index + 1 }}</span>
+          </div>
+          <h3 class="text-subtitle-1 font-weight-bold text-white mt-4 mb-1">
+            {{ t(`pages.about.qrCheckIn.steps.${step.key}.title`) }}
+          </h3>
+          <p class="text-body-2 oh-qr-band__sub mb-0">{{ t(`pages.about.qrCheckIn.steps.${step.key}.description`) }}</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Volunteer journey -->
     <OHSection
       center
       :eyebrow="t('pages.about.volunteerJourney.eyebrow')"
       :title="t('pages.about.volunteerJourney.title')"
       :subtitle="t('pages.about.volunteerJourney.subtitle')"
+      class="oh-about-section"
     >
       <div class="oh-about-grid" role="list">
         <div v-for="item in volunteerJourneyItems" :key="item.key" class="oh-about-grid__item" role="listitem">
           <div class="oh-icon-well bg-surfaceVariant">
-            <VIcon :icon="item.icon" size="24" color="secondary" aria-hidden="true" />
+            <VIcon :icon="item.icon" size="24" color="primary" aria-hidden="true" />
           </div>
-          <h3 class="text-subtitle-1 font-weight-bold mt-3 mb-1">
-            {{ t(`pages.about.volunteerJourney.items.${item.key}.title`) }}
-          </h3>
-          <p class="text-body-2 text-textSecondary mb-0">
-            {{ t(`pages.about.volunteerJourney.items.${item.key}.description`) }}
-          </p>
+          <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">{{ t(`pages.about.volunteerJourney.items.${item.key}.title`) }}</h3>
+          <p class="text-body-2 text-textSecondary mb-0">{{ t(`pages.about.volunteerJourney.items.${item.key}.description`) }}</p>
         </div>
       </div>
     </OHSection>
 
-    <!-- Section 5 — Organizer Journey -->
+    <!-- Organizer journey -->
     <OHSection
-      full-bleed
-      background="surfaceOperational"
+      id="organizers"
       center
       :eyebrow="t('pages.about.organizerJourney.eyebrow')"
       :title="t('pages.about.organizerJourney.title')"
       :subtitle="t('pages.about.organizerJourney.subtitle')"
+      class="oh-about-section"
     >
-      <p class="text-body-1 text-textSecondary oh-measure mx-auto mb-9">
-        {{ t('pages.about.organizerJourney.intro') }}
-      </p>
-
+      <p class="text-body-1 text-textSecondary oh-measure mx-auto mb-8">{{ t('pages.about.organizerJourney.intro') }}</p>
       <div class="oh-chain" role="list">
         <template v-for="(node, index) in organizerChain" :key="node.key">
           <div class="oh-chain__node" role="listitem">
-            <div class="oh-icon-well oh-icon-well--lg" :class="`bg-${node.color}`">
+            <div class="oh-icon-well oh-icon-well--lg mx-auto" :class="`bg-${node.color}`">
               <VIcon :icon="node.icon" size="28" color="white" aria-hidden="true" />
             </div>
-            <h3 class="text-subtitle-1 font-weight-bold mt-3 mb-1">
-              {{ t(`pages.about.organizerJourney.chain.${node.key}.title`) }}
-            </h3>
-            <p class="text-body-2 text-textSecondary mb-0">
-              {{ t(`pages.about.organizerJourney.chain.${node.key}.description`) }}
-            </p>
+            <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">{{ t(`pages.about.organizerJourney.chain.${node.key}.title`) }}</h3>
+            <p class="text-body-2 text-textSecondary mb-0">{{ t(`pages.about.organizerJourney.chain.${node.key}.description`) }}</p>
           </div>
-
           <div v-if="index < organizerChain.length - 1" class="oh-chain__connector" aria-hidden="true">
             <VIcon icon="mdi-arrow-right-thin" size="28" color="textSecondary" class="oh-chain__arrow-icon" />
             <span v-if="node.connector" class="oh-chain__connector-label">
@@ -223,565 +205,293 @@ const faqKeys = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6']
           </div>
         </template>
       </div>
-
       <div class="oh-panel oh-about-note mt-8 mx-auto">
-        <VIcon icon="mdi-information-outline" size="22" color="secondary" aria-hidden="true" />
-        <p class="text-body-2 font-weight-medium mb-0">{{ t('pages.about.organizerJourney.note') }}</p>
+        <VIcon icon="mdi-information-outline" size="22" color="primary" aria-hidden="true" />
+        <p class="text-body-2 font-weight-medium mb-0 text-left">{{ t('pages.about.organizerJourney.note') }}</p>
       </div>
     </OHSection>
 
-    <!-- Section 6 — Verified Organizations -->
-    <OHSection variant="tinted">
-      <div class="oh-about-split">
-        <div class="oh-about-split__visual" aria-hidden="true">
-          <div class="oh-about-badge">
-            <VIcon icon="mdi-shield-check" size="64" color="white" aria-hidden="true" />
-          </div>
-        </div>
-        <div class="oh-about-split__text">
-          <span class="oh-eyebrow mb-2">{{ t('pages.about.verified.eyebrow') }}</span>
-          <h2 class="oh-section-title font-weight-bold mb-1">{{ t('pages.about.verified.title') }}</h2>
-          <p class="text-body-1 text-textSecondary mb-6 oh-measure">{{ t('pages.about.verified.subtitle') }}</p>
-
-          <ul class="oh-about-point-list" role="list">
-            <li v-for="point in verifiedPoints" :key="point.key" class="oh-about-point-list__item">
-              <div class="oh-icon-well bg-white">
-                <VIcon :icon="point.icon" size="22" color="secondary" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 class="text-subtitle-1 font-weight-bold mb-1">
-                  {{ t(`pages.about.verified.points.${point.key}.title`) }}
-                </h3>
-                <p class="text-body-2 text-textSecondary mb-0">
-                  {{ t(`pages.about.verified.points.${point.key}.description`) }}
-                </p>
-              </div>
-            </li>
-          </ul>
-        </div>
+    <!-- Verified organizations -->
+    <section class="oh-about-verified oh-about-section">
+      <div class="oh-about-verified__badge" aria-hidden="true">
+        <VIcon icon="mdi-shield-check" size="72" color="white" />
       </div>
-    </OHSection>
+      <div>
+        <span class="oh-eyebrow mb-3">{{ t('pages.about.verified.eyebrow') }}</span>
+        <h2 class="oh-section-title mb-2">{{ t('pages.about.verified.title') }}</h2>
+        <p class="text-body-1 text-textSecondary mb-6 oh-measure">{{ t('pages.about.verified.subtitle') }}</p>
+        <ul class="oh-about-point-list" role="list">
+          <li v-for="point in verifiedPoints" :key="point.key" class="oh-about-point-list__item">
+            <div class="oh-icon-well bg-surface oh-about-point-list__icon">
+              <VIcon :icon="point.icon" size="22" color="primary" aria-hidden="true" />
+            </div>
+            <div>
+              <h3 class="text-subtitle-1 font-weight-bold mb-1">{{ t(`pages.about.verified.points.${point.key}.title`) }}</h3>
+              <p class="text-body-2 text-textSecondary mb-0">{{ t(`pages.about.verified.points.${point.key}.description`) }}</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-    <!-- Section 7 — QR Check-In -->
+    <!-- FAQ -->
     <OHSection
       center
-      :eyebrow="t('pages.about.qrCheckIn.eyebrow')"
-      :title="t('pages.about.qrCheckIn.title')"
-      :subtitle="t('pages.about.qrCheckIn.subtitle')"
-    >
-      <div class="oh-qr-flow" role="list">
-        <template v-for="(step, index) in qrSteps" :key="step.key">
-          <div class="oh-qr-flow__step" role="listitem">
-            <div class="oh-icon-well oh-icon-well--xl bg-primary">
-              <VIcon :icon="step.icon" size="36" color="white" aria-hidden="true" />
-            </div>
-            <h3 class="text-subtitle-1 font-weight-bold mt-4 mb-1">
-              {{ t(`pages.about.qrCheckIn.steps.${step.key}.title`) }}
-            </h3>
-            <p class="text-body-2 text-textSecondary mb-0 oh-measure">
-              {{ t(`pages.about.qrCheckIn.steps.${step.key}.description`) }}
-            </p>
-          </div>
-          <VIcon
-            v-if="index < qrSteps.length - 1"
-            icon="mdi-arrow-right-thin"
-            size="28"
-            color="border"
-            class="oh-qr-flow__arrow"
-            aria-hidden="true"
-          />
-        </template>
-      </div>
-    </OHSection>
-
-    <!-- Section 8 — FAQ -->
-    <OHSection
-      variant="muted"
       :eyebrow="t('pages.about.faq.eyebrow')"
       :title="t('pages.about.faq.title')"
       :subtitle="t('pages.about.faq.subtitle')"
+      class="oh-about-section"
     >
-      <VExpansionPanels variant="accordion" class="oh-about-faq mx-auto">
+      <VExpansionPanels variant="accordion" class="oh-about-faq mx-auto text-left">
         <VExpansionPanel v-for="key in faqKeys" :key="key">
-          <VExpansionPanelTitle class="font-weight-bold">
-            {{ t(`pages.about.faq.items.${key}.question`) }}
-          </VExpansionPanelTitle>
-          <VExpansionPanelText class="text-body-2 text-textSecondary">
-            {{ t(`pages.about.faq.items.${key}.answer`) }}
-          </VExpansionPanelText>
+          <VExpansionPanelTitle class="font-weight-bold">{{ t(`pages.about.faq.items.${key}.question`) }}</VExpansionPanelTitle>
+          <VExpansionPanelText class="text-body-2 text-textSecondary">{{ t(`pages.about.faq.items.${key}.answer`) }}</VExpansionPanelText>
         </VExpansionPanel>
       </VExpansionPanels>
     </OHSection>
 
-    <!-- Section 9 — Final CTA -->
-    <section class="oh-container">
-      <div class="oh-cta-panel">
-        <span class="oh-cta-panel__glow" aria-hidden="true" />
-        <div class="oh-cta-panel__mark" aria-hidden="true">
-          <div class="oh-icon-well oh-icon-well--xl bg-white">
-            <VIcon icon="mdi-hand-heart-outline" size="40" color="primary" aria-hidden="true" />
-          </div>
-        </div>
-        <div class="oh-cta-panel__text">
-          <h2 class="oh-headline font-weight-bold text-white mb-2">{{ t('pages.about.finalCta.title') }}</h2>
-          <p class="text-body-1 oh-cta-panel__message mb-0">{{ t('pages.about.finalCta.message') }}</p>
-        </div>
-        <div class="oh-cta-panel__actions">
-          <OHButton
-            color="white"
-            variant="flat"
-            size="large"
-            :to="ROUTES.ACTIONS"
-            :aria-label="t('pages.about.finalCta.primaryCtaAriaLabel')"
-          >
-            {{ t('pages.about.finalCta.primaryCta') }}
-          </OHButton>
-          <OHButton
-            variant="outlined"
-            size="large"
-            class="oh-cta-panel__secondary"
-            :to="ROUTES.REGISTER"
-            :aria-label="t('pages.about.finalCta.secondaryCtaAriaLabel')"
-          >
-            {{ t('pages.about.finalCta.secondaryCta') }}
-          </OHButton>
-        </div>
+    <!-- Final CTA -->
+    <section class="oh-cta-panel oh-about-section">
+      <span class="oh-cta-panel__glow" aria-hidden="true" />
+      <span class="oh-cta-panel__dots oh-grid-bg" aria-hidden="true" />
+      <div class="oh-cta-panel__text">
+        <h2 class="oh-headline text-white mb-3">{{ t('pages.about.finalCta.title') }}</h2>
+        <p class="text-body-1 oh-cta-panel__message mb-0">{{ t('pages.about.finalCta.message') }}</p>
+      </div>
+      <div class="d-flex flex-column flex-sm-row ga-3 flex-shrink-0">
+        <OHButton
+          color="white"
+          variant="flat"
+          size="x-large"
+          class="oh-cta-panel__button"
+          :to="ROUTES.ACTIONS"
+          :aria-label="t('pages.about.finalCta.primaryCtaAriaLabel')"
+        >
+          {{ t('pages.about.finalCta.primaryCta') }}
+        </OHButton>
+        <OHButton
+          variant="outlined"
+          size="x-large"
+          class="oh-cta-panel__secondary"
+          :to="ROUTES.REGISTER"
+          :aria-label="t('pages.about.finalCta.secondaryCtaAriaLabel')"
+        >
+          {{ t('pages.about.finalCta.secondaryCta') }}
+        </OHButton>
       </div>
     </section>
   </DefaultLayout>
 </template>
 
 <style scoped>
-/* ---------- Hero: editorial manifesto panel ----------
- * Deliberately not the Home hero's open, borderless left-text/
- * right-illustration split — a single bounded, elevated panel (its own
- * radius/shadow/gradient, like a printed page) with a decorative giant
- * quote mark, an asymmetric narrow-aside/wide-main grid (illustration
- * shrunk to a side accent, not a co-equal column), and the lead copy
- * set off with its own left rule like a pull-quote annotation.
- */
+.oh-about-section { margin-top: var(--oh-space-xl) !important; }
 
-.oh-about-hero {
-  padding-block: var(--oh-space-lg) var(--oh-space-xl);
+/* ---------- Hero ---------- */
+.oh-about-hero { position: relative; isolation: isolate; text-align: center; padding-block: var(--oh-space-lg) 0; }
+.oh-about-hero__aurora {
+  position: absolute;
+  inset: -120px -20vw auto -20vw;
+  height: 620px;
+  background: var(--oh-gradient-wash);
+  filter: blur(20px);
+  z-index: -1;
+  pointer-events: none;
 }
+.oh-about-hero__inner { max-width: 860px; margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
+.oh-about-hero__headline {
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  font-weight: 800;
+  color: rgb(var(--v-theme-textPrimary));
+}
+.oh-about-hero__lead { max-width: 62ch; margin-top: var(--oh-space-md); font-size: 1rem !important; line-height: 1.6; }
+.oh-about-hero__secondary { background: rgb(var(--v-theme-surface)); border-color: rgb(var(--v-theme-border)) !important; }
 
-.oh-about-hero__panel {
-  position: relative;
-  overflow: hidden;
+/* ---------- Cards / grids ---------- */
+.oh-about-cards { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); margin-top: var(--oh-space-md); }
+@media (min-width: 800px) { .oh-about-cards { grid-template-columns: repeat(3, 1fr); } }
+
+.oh-about-grid { display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); margin-top: var(--oh-space-md); text-align: left; }
+@media (min-width: 640px) { .oh-about-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .oh-about-grid { grid-template-columns: repeat(3, 1fr); } }
+.oh-about-grid__item {
+  padding: var(--oh-space-md) var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   border: 1px solid rgb(var(--v-theme-border));
-  background: var(--oh-gradient-brand-soft);
-  box-shadow: var(--oh-shadow-lg);
-  padding: var(--oh-space-xl) var(--oh-space-lg);
+  background: rgb(var(--v-theme-surface));
 }
 
-@media (min-width: 960px) {
-  .oh-about-hero__panel {
-    padding: var(--oh-space-3xl) var(--oh-space-2xl);
-  }
+/* ---------- Numbered steps ---------- */
+.oh-steps { list-style: none; padding: 0; margin: var(--oh-space-md) 0 0; display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); text-align: left; }
+@media (min-width: 640px) { .oh-steps { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1000px) { .oh-steps { grid-template-columns: repeat(4, 1fr); } }
+.oh-steps__item {
+  position: relative;
+  overflow: hidden;
+  padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-xl);
+  border: 1px solid rgb(var(--v-theme-border));
+  background: rgb(var(--v-theme-surface));
 }
-
-.oh-about-hero__quote-mark {
+.oh-steps__icon { background: var(--oh-gradient-brand); box-shadow: var(--oh-shadow-glow); width: 48px; height: 48px; }
+.oh-steps__number {
   position: absolute;
-  top: -0.28em;
-  left: var(--oh-space-lg);
-  font-size: 9rem;
-  line-height: 1;
+  top: 12px;
+  right: 18px;
+  font-size: 2.6rem;
   font-weight: 800;
-  font-family: Georgia, 'Times New Roman', serif;
-  color: rgb(var(--v-theme-secondary));
-  opacity: 0.1;
-  pointer-events: none;
-  user-select: none;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  color: rgba(var(--v-theme-primary), 0.1);
 }
 
-@media (min-width: 960px) {
-  .oh-about-hero__quote-mark {
-    left: var(--oh-space-2xl);
-    font-size: 13rem;
-  }
-}
-
-.oh-about-hero__grid {
+/* ---------- QR band ---------- */
+.oh-qr-band {
   position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--oh-space-xl);
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-xl);
+  background: var(--oh-gradient-operational);
+  box-shadow: var(--oh-shadow-lg);
 }
-
-@media (min-width: 960px) {
-  .oh-about-hero__grid {
-    grid-template-columns: 0.32fr 0.68fr;
-    gap: var(--oh-space-2xl);
-    align-items: center;
-  }
-}
-
-.oh-about-hero__aside {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: var(--oh-space-md);
-}
-
-@media (min-width: 960px) {
-  .oh-about-hero__aside {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--oh-space-lg);
-  }
-}
-
-.oh-about-hero__illustration-wrap {
-  width: 96px;
-  flex-shrink: 0;
-}
-
-@media (min-width: 960px) {
-  .oh-about-hero__illustration-wrap {
-    width: 100%;
-    max-width: 168px;
-  }
-}
-
-.oh-about-hero__headline {
-  font-size: var(--oh-text-display);
-  line-height: 1.1;
-  letter-spacing: -0.01em;
-}
-
-.oh-about-hero__lead {
-  margin-top: var(--oh-space-lg);
-  padding-inline-start: var(--oh-space-md);
-  border-inline-start: 3px solid rgb(var(--v-theme-secondary));
-  max-width: 56ch;
-}
-
-.oh-about-hero__actions {
-  margin-top: var(--oh-space-xl);
-}
-
-/* ---------- Why OneHelp cards ---------- */
-
-.oh-about-cards {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--oh-space-md);
-}
-
-@media (min-width: 768px) {
-  .oh-about-cards {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.oh-about-cards__card {
-  height: 100%;
-}
-
-/* ---------- How it works: editorial zigzag timeline ---------- */
-
-.oh-timeline {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-xl);
-  max-width: 720px;
-  margin: var(--oh-space-lg) auto 0;
-  padding: 0;
-  list-style: none;
-}
-
-.oh-timeline::before {
-  content: '';
+@media (min-width: 960px) { .oh-qr-band { padding: var(--oh-space-xl); } }
+.oh-qr-band__glow {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 34px;
-  width: 2px;
-  background-image: linear-gradient(rgba(var(--v-theme-primary), 0.2) 50%, transparent 50%);
-  background-size: 2px 12px;
+  inset: -40% -10% auto auto;
+  width: 55%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--v-theme-accent), 0.45), transparent 70%);
+  z-index: -1;
 }
-
-.oh-timeline__step {
+.oh-qr-band__head { max-width: 60ch; margin-bottom: var(--oh-space-md); }
+.oh-qr-band__eyebrow { color: #fff; background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.25); }
+.oh-qr-band__sub { color: rgba(255, 255, 255, 0.82); }
+.oh-qr-band__steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--oh-space-md); }
+@media (min-width: 800px) { .oh-qr-band__steps { grid-template-columns: repeat(3, 1fr); } }
+.oh-qr-band__step {
+  padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-lg);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.oh-qr-band__icon {
   position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: var(--oh-space-lg);
-  text-align: left;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--oh-radius-squircle);
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16);
 }
-
-.oh-timeline__marker {
-  position: relative;
-  flex-shrink: 0;
-  z-index: 1;
-}
-
-.oh-timeline__number {
+.oh-qr-band__n {
   position: absolute;
-  top: -4px;
-  right: -4px;
+  top: -8px;
+  right: -8px;
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgb(var(--v-theme-secondary));
-  color: #fff;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid rgb(var(--v-theme-surface));
-}
-
-@media (min-width: 768px) {
-  .oh-timeline::before { left: 50%; transform: translateX(-1px); }
-
-  .oh-timeline__step {
-    justify-content: flex-start;
-    padding-inline-end: 52%;
-  }
-
-  .oh-timeline__step--reverse {
-    flex-direction: row-reverse;
-    text-align: right;
-    padding-inline-end: 0;
-    padding-inline-start: 52%;
-  }
-}
-
-/* ---------- Volunteer journey grid ---------- */
-
-.oh-about-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--oh-space-lg);
-  text-align: left;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: rgb(var(--v-theme-deep2));
+  background: #fff;
 }
 
-@media (min-width: 600px) {
-  .oh-about-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (min-width: 960px) {
-  .oh-about-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* ---------- Organizer journey chain ---------- */
-
-.oh-chain {
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-md);
-  max-width: 1080px;
-  margin-inline: auto;
-}
-
+/* ---------- Organizer chain ---------- */
+.oh-chain { display: flex; flex-direction: column; align-items: center; gap: var(--oh-space-md); text-align: center; }
 .oh-chain__node {
-  flex: 1 1 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0;
-  background: rgb(var(--v-theme-surface));
-  border: 1px solid rgb(var(--v-theme-border));
-  border-radius: var(--oh-radius-lg);
+  width: 100%;
+  max-width: 280px;
   padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-xl);
+  border: 1px solid rgb(var(--v-theme-border));
+  background: rgb(var(--v-theme-surface));
 }
-
-.oh-chain__connector {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--oh-space-xs);
-  flex-shrink: 0;
+.oh-chain__connector { display: flex; flex-direction: column; align-items: center; color: rgb(var(--v-theme-textSecondary)); }
+.oh-chain__arrow-icon { transform: rotate(90deg); }
+.oh-chain__connector-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+@media (min-width: 1000px) {
+  .oh-chain { flex-direction: row; align-items: stretch; justify-content: center; }
+  .oh-chain__node { flex: 1 1 0; max-width: none; }
+  .oh-chain__connector { justify-content: center; flex: 0 0 auto; }
+  .oh-chain__arrow-icon { transform: none; }
 }
-
-.oh-chain__arrow-icon {
-  transform: rotate(90deg);
-}
-
-.oh-chain__connector-label {
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: rgb(var(--v-theme-secondary));
-  white-space: nowrap;
-}
-
-@media (min-width: 960px) {
-  .oh-chain {
-    flex-direction: row;
-    align-items: stretch;
-  }
-  .oh-chain__arrow-icon {
-    transform: none;
-  }
-}
-
 .oh-about-note {
   display: flex;
   align-items: flex-start;
-  gap: var(--oh-space-sm);
-  max-width: 640px;
+  gap: var(--oh-space-md);
+  max-width: 720px;
   padding: var(--oh-space-md) var(--oh-space-lg);
-  background: rgb(var(--v-theme-surface));
 }
 
-/* ---------- Verified organizations split layout ---------- */
-
-.oh-about-split {
+/* ---------- Verified ---------- */
+.oh-about-verified {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--oh-space-xl);
   align-items: center;
+  padding: var(--oh-space-lg);
+  border-radius: var(--oh-radius-xl);
+  background: var(--oh-gradient-brand-soft);
+  border: 1px solid rgb(var(--v-theme-border));
 }
-
 @media (min-width: 960px) {
-  .oh-about-split {
-    grid-template-columns: 0.4fr 0.6fr;
-  }
+  .oh-about-verified { grid-template-columns: 0.25fr 0.75fr; padding: var(--oh-space-xl); }
 }
-
-.oh-about-split__visual {
-  display: flex;
-  justify-content: center;
-}
-
-.oh-about-badge {
-  width: 160px;
-  height: 160px;
-  border-radius: var(--oh-radius-squircle);
-  background: var(--oh-gradient-brand);
-  box-shadow: var(--oh-shadow-coral);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.oh-about-point-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-md);
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.oh-about-point-list__item {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--oh-space-md);
-  text-align: left;
-}
-
-/* ---------- QR check-in flow ---------- */
-
-.oh-qr-flow {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--oh-space-lg);
-  max-width: 960px;
+.oh-about-verified__badge {
+  width: 110px;
+  height: 110px;
   margin-inline: auto;
+  border-radius: 36%;
+  display: grid;
+  place-items: center;
+  background: var(--oh-gradient-brand);
+  box-shadow: var(--oh-shadow-glow), var(--oh-shadow-md);
+  transform: rotate(-6deg);
 }
-
-.oh-qr-flow__step {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  max-width: 260px;
-}
-
-.oh-qr-flow__arrow {
-  transform: rotate(90deg);
-}
-
-@media (min-width: 768px) {
-  .oh-qr-flow {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: center;
-  }
-  .oh-qr-flow__arrow {
-    transform: none;
-    margin-top: 32px;
-  }
-}
+.oh-about-point-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--oh-space-md); }
+.oh-about-point-list__item { display: flex; gap: var(--oh-space-md); align-items: flex-start; }
+.oh-about-point-list__icon { border: 1px solid rgb(var(--v-theme-border)); }
 
 /* ---------- FAQ ---------- */
+.oh-about-faq { max-width: 820px; margin-top: var(--oh-space-lg); }
+.oh-about-faq :deep(.v-expansion-panel) { border: 1px solid rgb(var(--v-theme-border)); background: rgb(var(--v-theme-surface)); }
 
-.oh-about-faq {
-  max-width: 760px;
-}
-
-/* ---------- Final CTA: an integrated dark panel ---------- */
-
+/* ---------- Final CTA ---------- */
 .oh-cta-panel {
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  padding: var(--oh-space-lg);
   border-radius: var(--oh-radius-xl);
   background: var(--oh-gradient-operational);
-  padding: var(--oh-space-xl) var(--oh-space-lg);
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--oh-space-md);
-  margin-block: var(--oh-space-lg);
+  align-items: flex-start;
+  gap: var(--oh-space-lg);
+  box-shadow: var(--oh-shadow-lg);
 }
-
+@media (min-width: 900px) {
+  .oh-cta-panel { flex-direction: row; align-items: center; justify-content: space-between; padding: var(--oh-space-xl); }
+}
 .oh-cta-panel__glow {
   position: absolute;
-  inset: -20% -20% auto auto;
-  width: 50%;
-  aspect-ratio: 1 / 1;
+  inset: -40% -10% auto auto;
+  width: 55%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(var(--v-theme-secondary), 0.32), transparent 70%);
-  z-index: 0;
+  background: radial-gradient(circle, rgba(var(--v-theme-accent), 0.5), transparent 70%);
+  z-index: -1;
 }
-
-.oh-cta-panel__mark,
-.oh-cta-panel__text,
-.oh-cta-panel__actions {
-  position: relative;
-  z-index: 1;
-}
-
-.oh-cta-panel__message {
-  color: rgba(255, 255, 255, 0.85);
-  max-width: 46ch;
-}
-
-.oh-cta-panel__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--oh-space-sm);
-}
-
-.oh-cta-panel__secondary {
-  color: #fff !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
-}
-
-@media (min-width: 600px) {
-  .oh-cta-panel__actions {
-    flex-direction: row;
-  }
-}
-
-@media (min-width: 768px) {
-  .oh-cta-panel {
-    flex-direction: row;
-    text-align: left;
-    padding: var(--oh-space-xl) var(--oh-space-2xl);
-  }
-  .oh-cta-panel__text { flex: 1 1 auto; }
-  .oh-cta-panel__actions { flex-shrink: 0; }
-}
+.oh-cta-panel__dots { position: absolute; inset: 0; z-index: -1; opacity: 0.5; }
+.oh-cta-panel__text { max-width: 52ch; }
+.oh-cta-panel__message { color: rgba(255, 255, 255, 0.82); }
+.oh-cta-panel__button { color: rgb(var(--v-theme-deep2)) !important; }
+.oh-cta-panel__secondary { color: #fff !important; border-color: rgba(255, 255, 255, 0.5) !important; }
 </style>

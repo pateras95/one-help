@@ -236,7 +236,7 @@ class AuthControllerIntegrationTest {
 
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
         assertThat(response.getBody()).isNotNull();
-        assertThat(response.getBody().code()).isEqualTo("auth.unknownEmail");
+        assertThat(response.getBody().code()).isEqualTo("auth.invalidCredentials");
     }
 
     @Test

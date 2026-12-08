@@ -83,7 +83,16 @@ async function confirmCancel() {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('participation.myActions.title')" :subtitle="t('participation.myActions.subtitle')" />
+    <OHPageHeader :title="t('participation.myActions.title')" :subtitle="t('participation.myActions.subtitle')">
+      <template #actions>
+        <OHButton variant="outlined" prepend-icon="mdi-history" :to="ROUTES.MY_HISTORY">
+          {{ t('participation.history.title') }}
+        </OHButton>
+        <OHButton color="primary" prepend-icon="mdi-qrcode-scan" :to="ROUTES.CHECK_IN">
+          {{ t('navigation.checkIn') }}
+        </OHButton>
+      </template>
+    </OHPageHeader>
 
     <LoadingState v-if="isLoading" :label="t('participation.myActions.loading')" />
 

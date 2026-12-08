@@ -1,5 +1,7 @@
 package com.onehelp.backend.users.service.impl;
 
+import com.onehelp.backend.activity.service.ActivityLogService;
+import com.onehelp.backend.common.security.CurrentUserProvider;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -41,6 +43,12 @@ import org.springframework.data.domain.Pageable;
 class UserServiceImplTest {
 
     @Mock
+    private ActivityLogService activityLog;
+
+    @Mock
+    private CurrentUserProvider currentUser;
+
+    @Mock
     private UserRepository userRepository;
 
     @Mock
@@ -53,7 +61,7 @@ class UserServiceImplTest {
 
     @BeforeEach
     void setUp() {
-        service = new UserServiceImpl(userRepository, refreshTokenService, userMapper);
+        service = new UserServiceImpl(userRepository, refreshTokenService, userMapper, activityLog, currentUser);
     }
 
     private static User activeUser() {

@@ -213,7 +213,7 @@ const confirmLabel = computed(() => (actionDialog.value.decision ? t(`admin.acti
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('admin.actions.pageTitle')" :subtitle="t('admin.actions.subtitle')" />
+    <OHPageHeader :title="t('admin.actions.pageTitle')" :subtitle="t('admin.actions.subtitle')" />
     <AdminNavTabs />
 
     <VTextField

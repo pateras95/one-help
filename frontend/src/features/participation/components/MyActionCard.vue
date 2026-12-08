@@ -74,7 +74,7 @@ const formattedCheckedInAt = computed(() => {
       aria-hidden="true"
     />
 
-    <div class="oh-action-card__body pa-5 d-flex flex-column flex-grow-1">
+    <div class="oh-action-card__body pa-4 d-flex flex-column flex-grow-1">
       <template v-if="action">
         <div class="oh-action-card__badges d-flex align-center flex-wrap ga-2 mb-2">
           <div v-if="category" class="oh-icon-well oh-icon-well--sm" :class="`bg-${category.accent}`">
@@ -91,16 +91,14 @@ const formattedCheckedInAt = computed(() => {
         <h3 class="oh-action-card__title font-weight-bold mb-1">
           {{ action.title }}
         </h3>
-        <div class="oh-action-card__checkin mb-3">
-          <p v-if="showAttendance && formattedCheckedInAt" class="text-caption text-textSecondary mb-0">
-            {{ t('attendance.myActions.checkedInAt', { date: formattedCheckedInAt }) }}
-          </p>
-        </div>
+        <p v-if="showAttendance && formattedCheckedInAt" class="text-caption text-textSecondary mb-1">
+          {{ t('attendance.myActions.checkedInAt', { date: formattedCheckedInAt }) }}
+        </p>
 
-        <div class="oh-action-card__meta mb-4">
+        <div class="oh-action-card__meta mb-3">
           <div class="oh-action-card__meta-cell">
             <VIcon icon="mdi-calendar-blank-outline" size="16" aria-hidden="true" />
-            <span class="text-capitalize">{{ formattedDate }} · {{ action.startTime }}</span>
+            <span class="text-capitalize">{{ formattedDate }} · {{ action.startTime }}<template v-if="action.endTime">–{{ action.endTime }}</template></span>
           </div>
           <div class="oh-action-card__meta-cell">
             <VIcon icon="mdi-map-marker-outline" size="16" aria-hidden="true" />
@@ -113,14 +111,13 @@ const formattedCheckedInAt = computed(() => {
         </div>
 
         <div class="d-flex flex-wrap ga-2 mt-auto">
-          <OHButton variant="tonal" color="primary" size="large" :to="actionDetailsPath(action.id)">
+          <OHButton variant="tonal" color="primary" :to="actionDetailsPath(action.id)">
             {{ t('participation.myActions.viewDetails') }}
           </OHButton>
           <OHButton
             v-if="cancellable"
             variant="outlined"
             color="error"
-            size="large"
             :aria-label="t('participation.myActions.cancelAriaLabel', { title: action.title })"
             @click="$emit('cancel')"
           >
@@ -170,22 +167,17 @@ const formattedCheckedInAt = computed(() => {
    a second line) so the title below always starts at the same Y
    regardless of how many badges a given participation has. */
 .oh-action-card__badges {
-  min-height: 58px;
   align-content: flex-start;
 }
 
 .oh-action-card__title {
-  min-height: 3rem;
-  font-size: 1.0625rem;
+  min-height: 2.6rem;
+  font-size: 1rem;
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.oh-action-card__checkin {
-  min-height: 1.25rem;
 }
 
 .oh-action-card__meta {

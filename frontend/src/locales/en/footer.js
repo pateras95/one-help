@@ -1,5 +1,5 @@
 export default {
-  tagline: 'Connecting volunteers with verified actions.',
+  tagline: 'Made with care — so everyone can find the hand they need.',
   contactTitle: 'Contact',
   socialTitle: 'Social links',
   aboutTitle: 'About',

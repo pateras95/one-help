@@ -75,7 +75,7 @@ const transitionActionTitle = computed(() => {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('organizer.dashboard.title')" :subtitle="t('organizer.dashboard.subtitle')">
+    <OHPageHeader :title="t('organizer.dashboard.title')" :subtitle="t('organizer.dashboard.subtitle')">
       <template #actions>
         <OHButton variant="outlined" prepend-icon="mdi-domain" :to="ROUTES.ORGANIZER_ORGANIZATION">
           {{ t('organizer.dashboard.myOrganization') }}
@@ -131,8 +131,7 @@ const transitionActionTitle = computed(() => {
         </VCol>
       </VRow>
 
-      <span class="oh-eyebrow mb-2 d-block">OneHelp</span>
-      <h2 class="text-subtitle-1 font-weight-bold mb-3">{{ t('organizer.dashboard.sectionTitle') }}</h2>
+      <h2 class="text-subtitle-1 font-weight-bold mt-5 mb-3">{{ t('organizer.dashboard.sectionTitle') }}</h2>
 
       <EmptyState
         v-if="organizerStore.actions.length === 0"
@@ -145,8 +144,8 @@ const transitionActionTitle = computed(() => {
         </OHButton>
       </EmptyState>
 
-      <VRow v-else>
-        <VCol v-for="action in organizerStore.actions" :key="action.id" cols="12" sm="6" md="4">
+      <VRow v-else dense>
+        <VCol v-for="action in organizerStore.actions" :key="action.id" cols="12" sm="6" lg="4" xl="3">
           <OrganizerActionCard
             :action="action"
             @view="router.push(organizerActionDetailsPath(action.id))"

@@ -33,7 +33,7 @@ async function load() {
 onMounted(load)
 
 function activityText(entry) {
-  return t(`admin.activity.entries.${entry.actionType}`, activityMetadataForTranslation(entry, t))
+  return t(`admin.activity.entries.${entry.actionType}`, activityMetadataForTranslation(entry, t, locale.value))
 }
 
 function formatTimestamp(isoString) {
@@ -50,7 +50,7 @@ function formatTimestamp(isoString) {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('admin.activity.pageTitle')" :subtitle="t('admin.activity.subtitle')" />
+    <OHPageHeader :title="t('admin.activity.pageTitle')" :subtitle="t('admin.activity.subtitle')" />
     <AdminNavTabs />
 
     <LoadingState v-if="loading" :label="t('admin.common.loading')" />

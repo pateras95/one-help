@@ -1,5 +1,9 @@
 package com.onehelp.backend.actions.service.impl;
 
+import com.onehelp.backend.activity.service.ActivityLogService;
+import com.onehelp.backend.notifications.service.NotificationService;
+import java.util.HashMap;
+import java.util.Map;
 import com.onehelp.backend.actions.dto.ActionTransitionRequest;
 import com.onehelp.backend.actions.dto.ActionUpdateRequest;
 import com.onehelp.backend.actions.dto.ModerationTransitionRequest;
@@ -40,18 +44,24 @@ public class AdminActionServiceImpl implements AdminActionService {
     private final ActionModerationHistoryRepository actionModerationHistoryRepository;
     private final OrganizationRepository organizationRepository;
     private final ActionMapper actionMapper;
+    private final ActivityLogService activityLog;
+    private final NotificationService notifications;
 
     public AdminActionServiceImpl(
             ActionRepository actionRepository,
             ActionModerationRepository actionModerationRepository,
             ActionModerationHistoryRepository actionModerationHistoryRepository,
             OrganizationRepository organizationRepository,
-            ActionMapper actionMapper) {
+            ActionMapper actionMapper,
+            ActivityLogService activityLog,
+            NotificationService notifications) {
         this.actionRepository = actionRepository;
         this.actionModerationRepository = actionModerationRepository;
         this.actionModerationHistoryRepository = actionModerationHistoryRepository;
         this.organizationRepository = organizationRepository;
         this.actionMapper = actionMapper;
+        this.activityLog = activityLog;
+        this.notifications = notifications;
     }
 
     @Override
@@ -99,6 +109,22 @@ public class AdminActionServiceImpl implements AdminActionService {
 
         actionModerationHistoryRepository.save(new ActionModerationHistory(
                 UUID.randomUUID(), actionId, from, to, moderation.getReason(), adminUserId, Instant.now()));
+
+        String type =
+                switch (to) {
+                    case APPROVED -> from == ActionModerationStatus.HIDDEN ? "ACTION_RESTORED" : "ACTION_APPROVED";
+                    case REJECTED -> "ACTION_REJECTED";
+                    default -> "ACTION_HIDDEN";
+                };
+        Map<String, Object> meta = new HashMap<>();
+        meta.put("title", action.getTitleEl());
+        meta.put("titleEn", action.getTitleEn());
+        if (moderation.getReason() != null) {
+            meta.put("reason", moderation.getReason());
+        }
+        activityLog.record(adminUserId, type, "ACTION", actionId, meta);
+        organizationRepository.findById(action.getOrganizationId()).ifPresent(org ->
+                notifications.notify(org.getOrganizerUserId(), type, meta, "/organizer/actions/" + actionId));
 
         return actionMapper.toOrganizerResponse(action, moderation);
     }

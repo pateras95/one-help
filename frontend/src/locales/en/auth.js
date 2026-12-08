@@ -52,6 +52,7 @@ export default {
     termsRequired: 'You must accept the terms of use.'
   },
   errors: {
+    invalidCredentials: 'Incorrect email or password.',
     unknownEmail: 'No account was found with that email.',
     invalidPassword: 'Incorrect password.',
     duplicateEmail: 'An account with that email already exists.',

@@ -33,7 +33,7 @@ the frontend's architecture and conventions once you're up and running.
 |---|---|
 | [Vue 3](https://vuejs.org/) | Component framework — `<script setup>` composition API throughout, no Options API |
 | [Vite](https://vitejs.dev/) | Dev server and build tool (port `5173`, pinned in `vite.config.js`) |
-| [Vuetify 3](https://vuetifyjs.com/) | Material component library — auto-imported (`vite-plugin-vuetify`), so `.vue` files use `<VBtn>`, `<VDialog>`, etc. with no explicit import |
+| [Vuetify 4](https://vuetifyjs.com/) | Material component library — auto-imported (`vite-plugin-vuetify`), so `.vue` files use `<VBtn>`, `<VDialog>`, etc. with no explicit import |
 | [Pinia](https://pinia.vuejs.org/) | State management — one store per domain feature, plus a couple of app-global stores |
 | [Vue Router](https://router.vuejs.org/) | Routing, with a global navigation guard for auth/role checks |
 | [Vue I18n](https://vue-i18n.intlify.org/) | Greek/English localization |
@@ -57,7 +57,7 @@ Other commands:
 ```bash
 npm run build     # production build to dist/
 npm run preview   # serve the production build locally
-npm run lint      # eslint . --ext .js,.vue
+npm run lint      # eslint .
 ```
 
 You'll need `frontend/.env.local` (copied from `.env.example`) pointing at a running

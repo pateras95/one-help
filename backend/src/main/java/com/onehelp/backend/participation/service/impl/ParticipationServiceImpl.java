@@ -1,5 +1,7 @@
 package com.onehelp.backend.participation.service.impl;
 
+import com.onehelp.backend.notifications.service.NotificationService;
+import com.onehelp.backend.users.repository.UserRepository;
 import com.onehelp.backend.actions.entity.Action;
 import com.onehelp.backend.actions.entity.ActionLifecycleStatus;
 import com.onehelp.backend.actions.entity.ActionModeration;
@@ -30,6 +32,7 @@ import com.onehelp.backend.participation.mapper.ParticipationMapper;
 import com.onehelp.backend.participation.repository.ParticipationRepository;
 import com.onehelp.backend.participation.service.ParticipationService;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Function;
@@ -64,6 +67,8 @@ public class ParticipationServiceImpl implements ParticipationService {
     private final ActionMapper actionMapper;
     private final ParticipationMapper participationMapper;
     private final AttendanceMapper attendanceMapper;
+    private final UserRepository userRepository;
+    private final NotificationService notifications;
 
     public ParticipationServiceImpl(
             ParticipationRepository participationRepository,
@@ -73,7 +78,9 @@ public class ParticipationServiceImpl implements ParticipationService {
             AttendanceRepository attendanceRepository,
             ActionMapper actionMapper,
             ParticipationMapper participationMapper,
-            AttendanceMapper attendanceMapper) {
+            AttendanceMapper attendanceMapper,
+            UserRepository userRepository,
+            NotificationService notifications) {
         this.participationRepository = participationRepository;
         this.actionRepository = actionRepository;
         this.actionModerationRepository = actionModerationRepository;
@@ -82,6 +89,19 @@ public class ParticipationServiceImpl implements ParticipationService {
         this.actionMapper = actionMapper;
         this.participationMapper = participationMapper;
         this.attendanceMapper = attendanceMapper;
+        this.userRepository = userRepository;
+        this.notifications = notifications;
+    }
+
+    private void notifyOrganizer(String type, UUID organizerUserId, UUID userId, Action action) {
+        String volunteer = userRepository.findById(userId)
+                .map(u -> (u.getFirstName() + " " + u.getLastName()).trim())
+                .orElse("");
+        Map<String, Object> params = new HashMap<>();
+        params.put("volunteer", volunteer);
+        params.put("title", action.getTitleEl() == null ? "" : action.getTitleEl());
+        params.put("titleEn", action.getTitleEn() == null ? "" : action.getTitleEn());
+        notifications.notify(organizerUserId, type, params, "/organizer/actions/" + action.getId() + "/participants");
     }
 
     @Override
@@ -118,6 +138,7 @@ public class ParticipationServiceImpl implements ParticipationService {
             // already make this unreachable; kept as a defensive fallback.
             throw new ParticipationAlreadyJoinedException();
         }
+        notifyOrganizer("PARTICIPANT_JOINED", organization.getOrganizerUserId(), userId, action);
         return participationMapper.toResponse(participation);
     }
 
@@ -144,6 +165,9 @@ public class ParticipationServiceImpl implements ParticipationService {
                 .orElseThrow(ParticipationNotFoundException::new);
         participation.setStatus(ParticipationStatus.CANCELLED);
         participation.setCancelledAt(Instant.now());
+        actionRepository.findById(actionId).ifPresent(action ->
+                organizationRepository.findById(action.getOrganizationId()).ifPresent(org ->
+                        notifyOrganizer("PARTICIPANT_CANCELLED", org.getOrganizerUserId(), userId, action)));
         return participationMapper.toResponse(participation);
     }
 

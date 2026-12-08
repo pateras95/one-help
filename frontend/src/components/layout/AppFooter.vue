@@ -10,9 +10,9 @@ const year = new Date().getFullYear()
 </script>
 
 <template>
-  <VFooter class="oh-footer flex-column" color="primary">
+  <VFooter class="oh-footer flex-column" color="transparent">
     <span class="oh-footer__glow" aria-hidden="true" />
-    <div class="oh-container oh-footer__inner py-10">
+    <div class="oh-container oh-footer__inner py-5">
       <VRow>
         <VCol cols="12" md="4" class="oh-footer__brand-col">
           <OHLogo variant="monochrome" :size="30" class="oh-footer__logo" />
@@ -75,6 +75,8 @@ const year = new Date().getFullYear()
  * as one consistent device rather than a one-off.
  */
 .oh-footer {
+  background: var(--oh-gradient-operational) !important;
+  color: #fff;
   padding-inline: 0;
   position: relative;
   overflow: hidden;
@@ -135,6 +137,6 @@ const year = new Date().getFullYear()
 .oh-footer__rule {
   height: 1px;
   background: rgba(255, 255, 255, 0.14);
-  margin-block: var(--oh-space-lg);
+  margin-block: var(--oh-space-md);
 }
 </style>

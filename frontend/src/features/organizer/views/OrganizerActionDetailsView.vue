@@ -191,7 +191,6 @@ async function confirmTransition() {
         />
       </div>
 
-      <span class="oh-eyebrow mb-2 d-block">OneHelp</span>
       <h1 class="oh-page-title font-weight-bold text-textPrimary mb-6">{{ title }}</h1>
 
       <VRow>

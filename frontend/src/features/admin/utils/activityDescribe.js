@@ -12,7 +12,18 @@ import { ACTIVITY_ACTION_TYPE } from './activityLogTypes'
  * @param {Function} t - The active `useI18n()` translate function.
  * @returns {Object}
  */
-export function activityMetadataForTranslation(entry, t) {
+/** Picks the locale's variant of a bilingual metadata field (`title`/`titleEn`, `name`/`nameEn`). */
+function localizedMetadata(metadata = {}, locale) {
+  const out = { ...metadata }
+  if (locale === 'en') {
+    if (metadata.titleEn) out.title = metadata.titleEn
+    if (metadata.nameEn) out.name = metadata.nameEn
+  }
+  return out
+}
+
+export function activityMetadataForTranslation(rawEntry, t, locale = 'el') {
+  const entry = { ...rawEntry, metadata: localizedMetadata(rawEntry.metadata, locale) }
   if (entry.actionType === ACTIVITY_ACTION_TYPE.REPORT_STATUS_CHANGED) {
     return {
       ...entry.metadata,

@@ -212,7 +212,7 @@ const confirmMessage = computed(() => {
 
 <template>
   <DefaultLayout>
-    <OHPageHeader eyebrow="OneHelp" :title="t('admin.users.pageTitle')" :subtitle="t('admin.users.subtitle')" />
+    <OHPageHeader :title="t('admin.users.pageTitle')" :subtitle="t('admin.users.subtitle')" />
     <AdminNavTabs />
 
     <div class="d-flex flex-wrap ga-3 mb-2">
