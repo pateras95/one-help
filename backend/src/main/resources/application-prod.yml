@@ -1,0 +1,35 @@
+# Activated by the Docker image (SPRING_PROFILES_ACTIVE=prod).
+#
+# Everything environment-specific comes from environment variables — nothing secret
+# lives in this file:
+#   SPRING_DATASOURCE_URL   full JDBC URL (e.g. TiDB Cloud / any MySQL), TLS included
+#   DB_USERNAME, DB_PASSWORD
+#   JWT_SECRET              long random value (openssl rand -base64 48)
+#   CORS_ALLOWED_ORIGINS    the public frontend origin(s), comma separated
+#   PORT                    provided by the host (Render); defaults to 8080
+
+server:
+  port: ${PORT:8080}
+  # Behind the host's TLS-terminating proxy: trust X-Forwarded-* so redirects/cookies see HTTPS.
+  forward-headers-strategy: framework
+
+spring:
+  datasource:
+    hikari:
+      # Managed/free MySQL tiers allow few connections.
+      maximum-pool-size: 5
+      minimum-idle: 1
+      max-lifetime: 240000
+  jpa:
+    show-sql: false
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+logging:
+  level:
+    root: INFO
+    com.onehelp.backend: INFO
