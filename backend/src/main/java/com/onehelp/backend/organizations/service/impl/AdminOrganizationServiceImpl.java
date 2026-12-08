@@ -1,5 +1,10 @@
 package com.onehelp.backend.organizations.service.impl;
 
+import com.onehelp.backend.activity.service.ActivityLogService;
+import com.onehelp.backend.notifications.service.NotificationService;
+import com.onehelp.backend.common.security.CurrentUserProvider;
+import java.util.HashMap;
+import java.util.Map;
 import com.onehelp.backend.auth.service.RefreshTokenService;
 import com.onehelp.backend.common.exception.AccountSuspendedException;
 import com.onehelp.backend.common.web.PageResponse;
@@ -42,18 +47,41 @@ public class AdminOrganizationServiceImpl implements AdminOrganizationService {
     private final OrganizationMapper organizationMapper;
     private final RefreshTokenService refreshTokenService;
     private final OrganizerDemotionService organizerDemotionService;
+    private final ActivityLogService activityLog;
+    private final NotificationService notifications;
+    private final CurrentUserProvider currentUser;
 
     public AdminOrganizationServiceImpl(
             OrganizationRepository organizationRepository,
             UserRepository userRepository,
             OrganizationMapper organizationMapper,
             RefreshTokenService refreshTokenService,
-            OrganizerDemotionService organizerDemotionService) {
+            OrganizerDemotionService organizerDemotionService,
+            ActivityLogService activityLog,
+            NotificationService notifications,
+            CurrentUserProvider currentUser) {
         this.organizationRepository = organizationRepository;
         this.userRepository = userRepository;
         this.organizationMapper = organizationMapper;
         this.refreshTokenService = refreshTokenService;
         this.organizerDemotionService = organizerDemotionService;
+        this.activityLog = activityLog;
+        this.notifications = notifications;
+        this.currentUser = currentUser;
+    }
+
+    /** Records the admin action and tells the organizer, inside the caller's transaction. */
+    private void audit(UUID adminUserId, Organization org, String activityType, String notificationType, String reason) {
+        Map<String, Object> meta = new HashMap<>();
+        meta.put("name", org.getNameEl());
+        meta.put("nameEn", org.getNameEn());
+        if (reason != null) {
+            meta.put("reason", reason);
+        }
+        activityLog.record(adminUserId, activityType, "ORGANIZATION", org.getId(), meta);
+        if (notificationType != null) {
+            notifications.notify(org.getOrganizerUserId(), notificationType, meta, "/organizer/organization");
+        }
     }
 
     @Override
@@ -112,6 +140,7 @@ public class AdminOrganizationServiceImpl implements AdminOrganizationService {
 
         applicant.setRole(UserRole.ORGANIZER);
         refreshTokenService.revokeAllForUser(applicant);
+        audit(adminUserId, org, "ORGANIZATION_APPROVED", "ORGANIZATION_APPROVED", null);
 
         return organizationMapper.toResponse(org);
     }
@@ -132,6 +161,7 @@ public class AdminOrganizationServiceImpl implements AdminOrganizationService {
         org.setRejectionReason(request.reason().trim());
         org.setReviewedAt(Instant.now());
         org.setReviewedBy(adminUserId);
+        audit(adminUserId, org, "ORGANIZATION_REJECTED", "ORGANIZATION_REJECTED", org.getRejectionReason());
 
         return organizationMapper.toResponse(org);
     }
@@ -146,6 +176,7 @@ public class AdminOrganizationServiceImpl implements AdminOrganizationService {
         }
         // Idempotent: already-SUSPENDED simply stays SUSPENDED, no error (Part 10).
         org.setStatus(OrganizationStatus.SUSPENDED);
+        audit(currentUser.currentUserId(), org, "ORGANIZATION_SUSPENDED", "ORGANIZATION_SUSPENDED", null);
         return organizationMapper.toResponse(org);
     }
 
@@ -159,6 +190,7 @@ public class AdminOrganizationServiceImpl implements AdminOrganizationService {
         }
         // Idempotent: already-APPROVED simply stays APPROVED, no error (Part 10).
         org.setStatus(OrganizationStatus.APPROVED);
+        audit(currentUser.currentUserId(), org, "ORGANIZATION_RESTORED", "ORGANIZATION_RESTORED", null);
         return organizationMapper.toResponse(org);
     }
 
@@ -174,6 +206,8 @@ public class AdminOrganizationServiceImpl implements AdminOrganizationService {
         if (target.getRole() != UserRole.ORGANIZER) {
             throw new OrganizerRoleRequiredException();
         }
-        return organizerDemotionService.demote(targetUserId, adminUserId);
+        OrganizerDemotionResponse result = organizerDemotionService.demote(targetUserId, adminUserId);
+        audit(adminUserId, org, "ORGANIZER_DEMOTED", null, null);
+        return result;
     }
 }

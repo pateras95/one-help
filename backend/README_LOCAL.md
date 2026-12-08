@@ -53,9 +53,9 @@ and a caller's own attendance history at `/attendance/me` — see
 `docs/backend-discovery/api-organizations.md`,
 `docs/backend-discovery/api-actions.md`,
 `docs/backend-discovery/api-participation.md`, and
-`docs/backend-discovery/api-attendance-and-qr.md`). Every other domain (reports,
-admin activity) still runs entirely on the frontend's own local mock data; each is
-wired up feature by feature (see § 16).
+`docs/backend-discovery/api-attendance-and-qr.md`). Reports (`/actions/{id}/reports`,
+`/admin/reports`), the admin activity log (`/admin/activity`) and in-app notifications
+(`/notifications/**`) are live as well (Flyway migration V6).
 
 ---
 
